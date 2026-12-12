@@ -2,7 +2,7 @@
 import { readFileSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import type * as Server from "../src/server.tsx";
+import { asServerModule } from "./server-module.ts";
 
 interface Chunk {
   file: string;
@@ -10,11 +10,26 @@ interface Chunk {
   imports?: string[];
 }
 
-const manifest = JSON.parse(readFileSync("dist/.vite/manifest.json", "utf8")) as Record<string, Chunk>;
-const server = (await import(pathToFileURL(".ssr/server.js").href)) as typeof Server;
+function isChunk(value: unknown): value is Chunk {
+  return typeof value === "object" && value !== null && typeof Reflect.get(value, "file") === "string";
+}
+
+function readManifest(path: string): Map<string, Chunk> {
+  const parsed: unknown = JSON.parse(readFileSync(path, "utf8"));
+  if (typeof parsed !== "object" || parsed === null) throw new Error(`${path} is not an object`);
+  const chunks = new Map<string, Chunk>();
+  for (const [key, value] of Object.entries(parsed)) {
+    if (!isChunk(value)) throw new Error(`${path}: ${key} is not a chunk`);
+    chunks.set(key, value);
+  }
+  return chunks;
+}
+
+const manifest = readManifest("dist/.vite/manifest.json");
+const server = asServerModule(await import(pathToFileURL(".ssr/server.js").href));
 
 function chunk(key: string): Chunk {
-  const found = manifest[key];
+  const found = manifest.get(key);
   if (!found) throw new Error(`${key} is not a client entry (is it in src/client?)`);
   return found;
 }

@@ -2,22 +2,37 @@
   "name": "achart-site",
   "private": true,
   "type": "module",
-  "engines": {
-    "node": ">=24"
-  },
   "scripts": {
     "dev": "vite",
-    "build": "vite build && vite build --ssr src/server.tsx --outDir .ssr && node scripts/prerender.ts",
+    "build": "vite build && vite build --ssr src/server.tsx --outDir .ssr && node scripts/prerender.ts && node scripts/check-dist.ts",
     "preview": "vite preview",
-    "check": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint --type-aware --deny-warnings --report-unused-disable-directives",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "test": "vitest run",
+    "knip": "knip",
+    "prose": "node scripts/check-prose.ts",
+    "mutate": "stryker run",
+    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm knip && pnpm prose",
     "sync-brand": "node scripts/sync-brand.ts"
   },
   "devDependencies": {
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
     "@types/node": "^26.6.12",
+    "knip": "^6.55.0",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "oxlint-tsgolint": "^7.0.2009",
     "preact": "^11.3.0",
     "preact-render-to-string": "^6.8.4",
     "typescript": "^7.0.2",
-    "vite": "^8.4.2"
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=24"
   },
   "packageManager": "pnpm@12.4.1"
 }

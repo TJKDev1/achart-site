@@ -11,12 +11,14 @@ const nav = [
 export function Header() {
   return (
     <header class="top">
-      <a href="/" class="top-logo">
+      <a href="/" class="top-logo" aria-label="AChart home">
         <Logo />
       </a>
       <nav class="nav" aria-label="Main">
         {nav.map((item) => (
-          <a href={item.href}>{item.label}</a>
+          <a key={item.href} href={item.href}>
+            {item.label}
+          </a>
         ))}
       </nav>
       <span class="push" />
@@ -26,7 +28,9 @@ export function Header() {
           <path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" />
         </svg>
       </button>
-      <a class="btn btn-primary" href="/download/">Download</a>
+      <a class="btn btn-primary" href="/download/">
+        Download
+      </a>
     </header>
   );
 }

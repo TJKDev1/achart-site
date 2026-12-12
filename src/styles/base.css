@@ -11,73 +11,200 @@
 }
 :root[data-mode="dark"] {
   color-scheme: dark;
-  --bg: #091619; --surface: #0e1d20; --surface-raised: #172629; --divider: #223134;
-  --text: #e9eeef; --text-muted: #adb8ba; --text-faint: #95a3a6;
-  --accent: #f1f4f5; --accent-hover: #ced4d5; --on-accent: #041215; --focus: #f7fbfc;
-  --hover: #e9eeef0f; --control-border: #6a777a;
-  --up: #56cf78; --down: #ff7980; --teal: #2eb5cc;
+  --bg: #091619;
+  --surface: #0e1d20;
+  --surface-raised: #172629;
+  --divider: #223134;
+  --text: #e9eeef;
+  --text-muted: #adb8ba;
+  --text-faint: #95a3a6;
+  --accent: #f1f4f5;
+  --accent-hover: #ced4d5;
+  --on-accent: #041215;
+  --focus: #f7fbfc;
+  --hover: #e9eeef0f;
+  --control-border: #6a777a;
+  --up: #56cf78;
+  --down: #ff7980;
+  --teal: #2eb5cc;
 }
 :root[data-mode="light"] {
   color-scheme: light;
-  --bg: #f3f9fa; --surface: #ebf2f4; --surface-raised: #ffffff; --divider: #d5dfe1;
-  --text: #121718; --text-muted: #485052; --text-faint: #5b6466;
-  --accent: #121718; --accent-hover: #2b3335; --on-accent: #f3f9fa; --focus: #121718;
-  --hover: #1217180d; --control-border: #7d8a8d;
-  --up: #1e6f38; --down: #b62538; --teal: #0b7285;
+  --bg: #f3f9fa;
+  --surface: #ebf2f4;
+  --surface-raised: #ffffff;
+  --divider: #d5dfe1;
+  --text: #121718;
+  --text-muted: #485052;
+  --text-faint: #5b6466;
+  --accent: #121718;
+  --accent-hover: #2b3335;
+  --on-accent: #f3f9fa;
+  --focus: #121718;
+  --hover: #1217180d;
+  --control-border: #7d8a8d;
+  --up: #1e6f38;
+  --down: #b62538;
+  --teal: #0b7285;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html { background: var(--bg); scroll-behavior: smooth; }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html {
+  background: var(--bg);
+  scroll-behavior: smooth;
+}
 body {
-  font-family: var(--font-ui); font-size: 15px; line-height: 1.5;
-  color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
 }
-a { color: inherit; text-decoration: none; }
-button, input { font: inherit; color: inherit; background: none; border: 0; }
-button { cursor: pointer; }
-:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.num { font-variant-numeric: tabular-nums; }
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+}
+button {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
 
-.logo { display: block; color: var(--teal); }
-.logo svg { height: 100%; width: auto; display: block; }
+.logo {
+  display: block;
+  color: var(--teal);
+}
+.logo svg {
+  height: 100%;
+  width: auto;
+  display: block;
+}
 
 .top {
-  position: sticky; top: 0; z-index: 30; height: var(--hdr);
-  display: flex; align-items: center; gap: 32px; padding: 0 var(--pad);
-  background: var(--bg); border-bottom: 1px solid var(--divider);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: var(--hdr);
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 0 var(--pad);
+  background: var(--bg);
+  border-bottom: 1px solid var(--divider);
 }
-.top-logo .logo { height: 20px; }
-.nav { display: flex; gap: 4px; }
-.nav a { padding: 6px 10px; border-radius: var(--radius-control); color: var(--text-muted); font-size: 14px; }
-.nav a:hover { color: var(--text); background: var(--hover); }
-.push { flex: 1; }
+.top-logo .logo {
+  height: 20px;
+}
+.nav {
+  display: flex;
+  gap: 4px;
+}
+.nav a {
+  padding: 6px 10px;
+  border-radius: var(--radius-control);
+  color: var(--text-muted);
+  font-size: 14px;
+}
+.nav a:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+.push {
+  flex: 1;
+}
 .iconbtn {
-  width: 34px; height: 34px; display: grid; place-items: center;
-  border-radius: var(--radius-control); color: var(--text-muted);
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-control);
+  color: var(--text-muted);
 }
-.iconbtn:hover { background: var(--hover); color: var(--text); }
-.iconbtn svg { width: 18px; height: 18px; }
+.iconbtn:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.iconbtn svg {
+  width: 18px;
+  height: 18px;
+}
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 34px;
-  padding: 0 14px; border-radius: var(--radius-control); font-size: 14px; font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: var(--radius-control);
+  font-size: 14px;
+  font-weight: 600;
 }
-.btn-primary { background: var(--accent); color: var(--on-accent); }
-.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
 
-.pane { max-width: var(--max); margin: 0 auto; padding: 96px var(--pad); }
+.pane {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 96px var(--pad);
+}
 
 .foot {
-  display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: 32px;
-  max-width: var(--max); margin: 0 auto; padding: 56px var(--pad);
+  display: grid;
+  grid-template-columns: 2fr repeat(3, 1fr);
+  gap: 32px;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 56px var(--pad);
   border-top: 1px solid var(--divider);
 }
-.foot .logo { height: 20px; }
-.foot h2 { font-size: 14px; font-weight: 600; margin-bottom: 12px; }
-.foot nav a { display: block; color: var(--text-muted); font-size: 14px; padding: 4px 0; }
-.foot nav a:hover { color: var(--text); }
+.foot .logo {
+  height: 20px;
+}
+.foot h2 {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.foot nav a {
+  display: block;
+  color: var(--text-muted);
+  font-size: 14px;
+  padding: 4px 0;
+}
+.foot nav a:hover {
+  color: var(--text);
+}
 
 @media (max-width: 720px) {
-  :root { --pad: 20px; }
-  .nav { display: none; }
-  .foot { grid-template-columns: 1fr 1fr; }
+  :root {
+    --pad: 20px;
+  }
+  .nav {
+    display: none;
+  }
+  .foot {
+    grid-template-columns: 1fr 1fr;
+  }
 }

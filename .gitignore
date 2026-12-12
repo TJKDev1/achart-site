@@ -2,3 +2,5 @@ node_modules/
 dist/
 .ssr/
 *.log
+.stryker-tmp/
+reports/

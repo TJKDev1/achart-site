@@ -1,0 +1,30 @@
+# Git hooks. Install once per clone with `lefthook install`.
+# Skip in an emergency with `LEFTHOOK=0 git commit ...` (CI still runs every check).
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: format
+      glob: "*.{ts,tsx,css,json,md,yml}"
+      run: pnpm exec oxfmt --check {staged_files}
+    - name: lint
+      glob: "*.{ts,tsx}"
+      run: pnpm lint
+    - name: prose
+      glob: "*.{md,ts,tsx,css}"
+      run: node scripts/check-prose.ts {staged_files}
+
+commit-msg:
+  jobs:
+    - name: conventional-commit
+      run: sh scripts/check-commit-msg.sh {1}
+    - name: prose
+      run: node scripts/check-prose.ts --commit-msg {1}
+
+pre-push:
+  piped: true
+  jobs:
+    - name: check
+      run: pnpm check
+    - name: build
+      run: pnpm build
