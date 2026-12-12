@@ -1,6 +1,8 @@
 // Runs a menu button (the WAI-ARIA menu button pattern): `button` shows `popup`, which holds the
-// menu, and focuses its first [role=menuitem]. The arrow keys, Home and End move between the items, Escape closes the
-// menu and returns focus to the button, and Tab, a click outside or choosing an item closes it.
+// menu, and focuses its first [role=menuitem]. The arrow keys, Home and End move between the
+// items (menuMove in src/lib/menu.ts picks which), Escape closes the menu and returns focus to
+// the button, and Tab, a click outside or choosing an item closes it. A click on a group's label
+// or the note leaves it open.
 import { menuMove } from "../lib/menu.ts";
 
 export function menuButton(button: HTMLButtonElement, popup: HTMLElement): void {
@@ -40,8 +42,9 @@ export function menuButton(button: HTMLButtonElement, popup: HTMLElement): void 
     event.preventDefault();
     items[next]?.focus();
   });
-  popup.addEventListener("click", () => {
-    close(true);
+  popup.addEventListener("click", (event) => {
+    const target = event.target;
+    if (target instanceof Element && target.closest('[role="menuitem"]') !== null) close(true);
   });
   document.addEventListener("click", (event) => {
     const target = event.target;
