@@ -15,7 +15,8 @@
     "prose": "node scripts/check-prose.ts",
     "mutate": "stryker run",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm knip && pnpm prose",
-    "sync-brand": "node scripts/sync-brand.ts"
+    "sync-brand": "node scripts/sync-brand.ts",
+    "sync-docs": "node scripts/sync-docs.ts"
   },
   "devDependencies": {
     "@stryker-mutator/core": "^10.1.1",
