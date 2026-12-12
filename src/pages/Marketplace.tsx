@@ -1,22 +1,24 @@
-// The marketplace index: every sample listing as a card. Without a script it's a plain list;
-// src/client/marketplace.ts shows the filters and draws the previews.
-import { browse, defaultFilter } from "../lib/marketplace/browse.ts";
+// The marketplace index: every sample listing as a card. Without a script it's a plain list (the
+// layout hides the filters); src/client/marketplace.ts runs the filters and draws the previews.
+import { browse, defaultFilter, kindCounts } from "../lib/marketplace/browse.ts";
 import { catalogue } from "../lib/marketplace/catalogue.ts";
 import { kinds } from "../lib/marketplace/types.ts";
 import { kindName } from "../lib/marketplace/item.ts";
 import { Card } from "./marketplace/Card.tsx";
 
 function Filters() {
+  // The counts are written now so the chips don't change width when the script runs.
+  const counts = kindCounts(catalogue, defaultFilter);
   return (
-    <div class="mbar" data-filters hidden>
+    <div class="mbar" data-needs-js>
       <fieldset class="kinds">
         <legend class="sr">Kind</legend>
         <button type="button" class="chip" data-kind="all" aria-pressed="true">
-          All <span data-count="all" />
+          All <span data-count="all">{counts.all}</span>
         </button>
         {kinds.map((kind) => (
           <button key={kind} type="button" class="chip" data-kind={kind} aria-pressed="false">
-            {kindName(kind, true)} <span data-count={kind} />
+            {kindName(kind, true)} <span data-count={kind}>{counts[kind]}</span>
           </button>
         ))}
       </fieldset>

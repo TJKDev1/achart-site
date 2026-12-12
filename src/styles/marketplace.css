@@ -18,9 +18,6 @@
   flex-wrap: wrap;
   margin-bottom: 20px;
 }
-.mbar[hidden] {
-  display: none;
-}
 .kinds {
   display: flex;
   gap: 6px;

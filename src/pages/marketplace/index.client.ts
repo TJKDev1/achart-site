@@ -93,7 +93,6 @@ export function initMarketplace(): void {
     set({ ...filter, query: search.value });
   });
 
-  $("[data-filters]", root).hidden = false;
   set(filter);
   const draw = () => {
     drawCards(root);
