@@ -1,6 +1,7 @@
 # achart-site: notes for Claude
 
-AChart's website. Public (for free CI); not deployed until launch. Static: TSX pages rendered at build time with Preact,
+AChart's website. Until launch https://achart.app shows only a coming-soon page and the full site
+is at https://preview.achart.app behind Cloudflare Access (`wrangler.preview.jsonc`). Repo public. Static: TSX pages rendered at build time with Preact,
 small per-page TypeScript modules in the browser, Vite 8 and TypeScript 7. The rules are as
 strict as the engine's and the app's.
 
@@ -48,6 +49,8 @@ Fix what they report; never silence them.
 
 - The brand comes from achart-app: `docs/DESIGN-SYSTEM.md` §4 (rules for every screen) and §6
   (brand). The logo and theme files are copies (`pnpm sync-brand`); never redraw or edit them here.
+- The ChartScript docs and the engine's guides under `content/docs/build/` are copies too
+  (`pnpm sync-docs`); change them in their own repositories.
 - Every theme in both modes meets WCAG AA: 4.5 for text, 3 for lines and controls. Tests check
   this with `src/lib/contrast.ts`; check new colours the same way.
 - Brand teal is allowed on the site (it's marketing) but only for the logo and links. No purple,

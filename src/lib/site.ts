@@ -1,12 +1,8 @@
 // Where the site lives and what a crawler sees: page paths and the files they become, canonical
 // URLs, sitemap.xml and robots.txt.
 
-/**
- * The site's origin, for canonical URLs, Open Graph images and the sitemap. A placeholder until
- * the domain is chosen (`.example` is reserved, so nothing resolves to it by accident); a test
- * fails if release.ts says the app is out while it's still here.
- */
-export const siteOrigin = "https://achart.example";
+/** The site's origin, for canonical URLs, Open Graph images and the sitemap. */
+export const siteOrigin = "https://achart.app";
 
 /**
  * The file in dist/ a page path becomes. A path is a directory ending in "/" (`/download/` is

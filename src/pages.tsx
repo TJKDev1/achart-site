@@ -1,12 +1,12 @@
 // Every page on the site. A page's path ends in "/" and becomes dist/<path>/index.html, or is a
 // file at the root such as /404.html (pageFile in src/lib/site.ts).
 import type { VNode } from "preact";
-import { Docs } from "./pages/Docs.tsx";
 import { Download } from "./pages/Download.tsx";
 import { Home } from "./pages/Home.tsx";
 import { Marketplace } from "./pages/Marketplace.tsx";
 import { Neutrality } from "./pages/Neutrality.tsx";
 import { NotFound } from "./pages/NotFound.tsx";
+import { docsPages } from "./pages/docs/pages.tsx";
 import { itemPages } from "./pages/marketplace/Item.tsx";
 
 export interface Page {
@@ -50,7 +50,7 @@ export const pages: Page[] = [
     body: Marketplace,
   },
   ...itemPages,
-  { path: "/docs/", title: "Docs", description: "Using AChart and building for it.", body: Docs },
+  ...docsPages,
   {
     path: "/neutrality/",
     title: "Neutrality",

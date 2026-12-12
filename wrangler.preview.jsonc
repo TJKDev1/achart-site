@@ -1,0 +1,14 @@
+// The full site, for testing before launch, at preview.achart.app. Cloudflare Access lets only
+// the owner in; workers.dev and preview URLs are off so there is no way around it.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "achart-preview",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "preview.achart.app", "custom_domain": true }],
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+  },
+}

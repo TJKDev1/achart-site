@@ -1,0 +1,11 @@
+// Cloudflare Workers static assets: serves dist/ and answers unknown paths with dist/404.html.
+// Cloudflare's Git build runs `pnpm build` and then `wrangler deploy` with this file.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "achart-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+  },
+}
