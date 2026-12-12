@@ -29,7 +29,7 @@ export function Header({ path, overlay = false }: { path: string; overlay?: bool
         ))}
       </nav>
       <span class="push" />
-      <button class="iconbtn" type="button" data-mode-toggle aria-label="Light or dark mode">
+      <button class="iconbtn" type="button" data-mode-toggle data-needs-js aria-label="Light or dark mode">
         <SunIcon class="i-sun" />
         <MoonIcon class="i-moon" />
       </button>

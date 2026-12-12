@@ -34,7 +34,7 @@ function Pitch() {
 
 function ThemeBar() {
   return (
-    <fieldset class="themebar" data-ob="bottom">
+    <fieldset class="themebar" data-ob="bottom" data-needs-js>
       <legend class="lbl">Theme</legend>
       <div class="seg">
         {themeIds.map((id) => (

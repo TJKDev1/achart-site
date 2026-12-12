@@ -27,10 +27,11 @@ export function Layout({ page, assets }: { page: Page; assets: Assets }) {
         <title>{title}</title>
         <Meta page={page} title={title} />
         <script dangerouslySetInnerHTML={{ __html: bootstrap }} />
-        <noscript dangerouslySetInnerHTML={{ __html: noScript }} />
         {assets.styles.map((href) => (
           <link key={href} rel="stylesheet" href={href} />
         ))}
+        {/* After the stylesheets, so its rules win over theirs. */}
+        <noscript dangerouslySetInnerHTML={{ __html: noScript }} />
         {assets.scripts.map((src) => (
           <script key={src} type="module" src={src} />
         ))}
