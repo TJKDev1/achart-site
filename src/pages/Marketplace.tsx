@@ -1,6 +1,6 @@
 // The marketplace index: every sample listing as a card. Without a script it's a plain list (the
 // layout hides the filters); src/client/marketplace.ts runs the filters and draws the previews.
-import { browse, defaultFilter, kindCounts } from "../lib/marketplace/browse.ts";
+import { browse, defaultFilter, kindCounts, shownLabel } from "../lib/marketplace/browse.ts";
 import { catalogue } from "../lib/marketplace/catalogue.ts";
 import { kinds } from "../lib/marketplace/types.ts";
 import { kindName } from "../lib/marketplace/item.ts";
@@ -48,6 +48,7 @@ function Filters() {
 }
 
 export function Marketplace() {
+  const shown = browse(catalogue, defaultFilter);
   return (
     <div class="wrap">
       <section class="pane page mkt" data-market>
@@ -57,9 +58,12 @@ export function Marketplace() {
           <span class="tag preview">Preview</span>
         </div>
         <Filters />
-        <output class="sr" data-shown />
+        {/* Written now, so the script's first count matches it and isn't read out on load. */}
+        <output class="sr" data-shown>
+          {shownLabel(shown.length)}
+        </output>
         <ul class="mcards" data-cards>
-          {browse(catalogue, defaultFilter).map((item) => (
+          {shown.map((item) => (
             <Card key={item.id} item={item} />
           ))}
         </ul>

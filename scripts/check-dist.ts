@@ -44,8 +44,12 @@ function urlsIn(html: string): string[] {
   );
 }
 
+// The text a screen reader reads from markup: an element hidden with aria-hidden says nothing
+// (only an innermost one, which is all the pages use), and an image or icon says its alt or label.
 const textOf = (html: string) =>
   html
+    .replaceAll(/<(?<tag>[a-z]+)[^>]*\saria-hidden="true"[^>]*>[^<]*<\/\k<tag>>/gu, "")
+    .replaceAll(/<(?:img|svg)[^>]*\s(?:alt|aria-label)="(?<name>[^"]*)"[^>]*>/gu, "$<name>")
     .replaceAll(/<[^>]*>/gu, "")
     .replaceAll(/&[a-z#\d]+;/giu, "x")
     .trim();
@@ -54,7 +58,8 @@ const named = (attrs: string) => /\saria-label(?:ledby)?="[^"]+"/u.test(attrs);
 /**
  * What the prerendered HTML can show about accessibility: a skip link to <main id="main"> first in
  * the body, headings that start at h1 and never skip a level going down, a name on every button,
- * chart host and form field, and every <canvas> either named or hidden from screen readers.
+ * chart host and form field, every <canvas> either named or hidden from screen readers, no id used
+ * twice, and every aria-labelledby pointing at an id on the page.
  */
 function a11yProblems(html: string): string[] {
   const found: string[] = [];
@@ -89,6 +94,15 @@ function a11yProblems(html: string): string[] {
     const inLabel = before.lastIndexOf("<label") > before.lastIndexOf("</label>");
     if (!attrs.includes('type="hidden"') && !named(attrs) && !inLabel) {
       found.push(`has a form field with no label: ${attrs.trim()}`);
+    }
+  }
+  const ids = [...body.matchAll(/\sid="(?<id>[^"]*)"/gu)].map((m) => m.groups?.["id"] ?? "");
+  for (const [i, id] of ids.entries()) {
+    if (ids.indexOf(id) !== i) found.push(`uses the id "${id}" twice`);
+  }
+  for (const m of body.matchAll(/\saria-labelledby="(?<refs>[^"]*)"/gu)) {
+    for (const ref of (m.groups?.["refs"] ?? "").split(/\s+/u)) {
+      if (!ids.includes(ref)) found.push(`has aria-labelledby="${ref}" with no such id`);
     }
   }
   for (const m of body.matchAll(/<img(?<attrs>[^>]*)>/gu)) {
