@@ -1,9 +1,8 @@
 // Words drawn in candlesticks, for the coming-soon page (src/pages/Soon.tsx). Each letter is a
-// bitmap, and each column of it becomes one or two candles whose bodies cover the column's ink. A
-// candle has one body, so a column with stacked strokes (the top and bottom of an "o") gets a
-// candle per stroke, side by side. Vertical strokes come out as solid bars and horizontal ones as
-// rows of short bodies. Seeded wicks just past each stroke and flat bars between letters make it
-// a chart.
+// bitmap one column per stroke wide, and each column becomes two candles whose bodies cover its
+// ink, so every stem is two candles. A candle has one body, so where a column has stacked strokes
+// (the top and bottom of an "o") its candles take one stroke each, in turn. Every stroke is an
+// up candle; flat bars on the baseline space the letters, round ones a little closer.
 import { mulberry32, type Candle } from "./chart/data.ts";
 
 /** Rows in a glyph: 0-5 rise above the x-height, 6-19 are the x-height, 20-25 hang below. */
@@ -12,53 +11,36 @@ export const glyphRows = 26;
 const baselineRow = 20;
 /** Rows from the top of a capital to the baseline. */
 export const capRows = baselineRow;
+/** Candles per glyph column. */
+const perColumn = 2;
 
 const blank = (width: number, rows: number): string[] =>
   Array.from({ length: rows }, () => ".".repeat(width));
 const repeat = (row: string, rows: number): string[] => Array.from({ length: rows }, () => row);
 /** A lowercase letter: `body` fills the x-height, `below` the rows under the baseline. */
-const lower = (body: string[], below: string[] = []): string[] => {
+function lower(body: readonly string[], below: readonly string[] = []): string[] {
   // Stryker disable next-line StringLiteral: every body has rows, so the fallback never applies
   const width = (body[0] ?? "").length;
   return [...blank(width, 6), ...body, ...below, ...blank(width, 6 - below.length)];
-};
-
+}
 const quiet = (count: number): null[] => Array.from({ length: count }, () => null);
 
 const glyphs: Record<string, readonly string[]> = {
-  C: [
-    "....######...",
-    "..##......##.",
-    ".##........##",
-    ...repeat("##...........", 14),
-    ".##........##",
-    "..##......##.",
-    "....######...",
-    ...blank(13, 6),
-  ],
-  o: lower(["...####...", ".##....##.", ...repeat("##......##", 10), ".##....##.", "...####..."]),
-  m: lower(["##.####..####..", "####..####...##", ...repeat("##.....##....##", 12)]),
-  // The dot sits half a column right of the stem, so its candles stay together.
-  i: [...blank(3, 2), ".##", ".##", ...blank(3, 2), ...repeat("##.", 14), ...blank(3, 6)],
-  n: lower(["##.####..", "####..###", ...repeat("##.....##", 12)]),
-  // A single-storey g: a bowl on a right stem that hooks back left under the baseline.
-  g: lower(
-    ["...####.##", ".##....###", ...repeat("##......##", 9), ".##....###", "...####.##", "........##"],
-    ["........##", "........##", "........##", ".......##.", "..#####..."],
-  ),
-  s: lower([
-    "..######..",
-    ".##....##.",
-    ...repeat("##........", 3),
-    ".##.......",
-    "..#####...",
-    ".......##.",
-    ...repeat("........##", 4),
-    ".##....##.",
-    "..######..",
-  ]),
-  " ": blank(6, glyphRows),
+  C: [".####.", "#....#", ...repeat("#.....", 16), "#....#", ".####.", ...blank(6, 6)],
+  o: lower([".###.", ...repeat("#...#", 12), ".###."]),
+  m: lower(["###.##.", ...repeat("#..#..#", 13)]),
+  // The dot can't sit over the stem: a bar has one body. It sits just right of it instead.
+  i: [...blank(2, 2), ".#", ".#", ...blank(2, 2), ...repeat("#.", 14), ...blank(2, 6)],
+  n: lower(["####.", ...repeat("#...#", 13)]),
+  // A single-storey g: the bowl's right side is the stem, which hooks left under the baseline.
+  // Ends of strokes stay out of stem columns, so every stem is the same two candles.
+  g: lower([".####", ...repeat("#...#", 12), ".####"], ["....#", "....#", "....#", ".###."]),
+  s: lower([".###.", ...repeat("#....", 4), ".###.", ...repeat("....#", 7), ".###."]),
+  " ": blank(3, glyphRows),
 };
+
+/** Letters whose sides are round, spaced a candle closer on each round side. */
+const round = new Set(["C", "o", "g", "s"]);
 
 /** A vertical stroke: its first and last rows. */
 export interface Run {
@@ -92,22 +74,26 @@ export function glyph(letter: string): readonly string[] {
 /** One column of a glyph, top to bottom. */
 const columnOf = (rows: readonly string[], x: number): string => rows.map((row) => row.charAt(x)).join("");
 
+/** Flat bars between two letters: four, less one for each round side facing the gap. */
+export function gapBetween(left: string, right: string): number {
+  return 4 - (round.has(left) ? 1 : 0) - (round.has(right) ? 1 : 0);
+}
+
 /**
- * The stroke each candle draws, or null for a flat bar. A glyph column is `per` candles, or one
- * per stroke where it has more strokes than that. Stacked strokes swap order every other column,
- * so each stroke's candles come in adjacent pairs. `per` + 1 flat bars go between letters.
+ * The stroke each candle draws, or null for a flat bar. A glyph column is two candles, or one
+ * per stroke where it has more than two, and stacked strokes take the column's candles in turn.
  */
-export function letterRuns(text: string, per = 2): Array<Run | null> {
+export function letterRuns(text: string): Array<Run | null> {
   const out: Array<Run | null> = [];
   for (let i = 0; i < text.length; i++) {
-    if (i > 0) out.push(...quiet(per + 1));
-    const rows = glyph(text.charAt(i));
+    const letter = text.charAt(i);
+    if (i > 0) out.push(...quiet(gapBetween(text.charAt(i - 1), letter)));
+    const rows = glyph(letter);
     // Stryker disable next-line StringLiteral: every glyph has rows, so the fallback never applies
     for (let x = 0; x < (rows[0] ?? "").length; x++) {
       const runs = runsOf(columnOf(rows, x));
-      const order = x % 2 === 0 ? runs : runs.toReversed();
-      for (let slot = 0; slot < Math.max(per, runs.length); slot++) {
-        out.push(order[slot % order.length] ?? null);
+      for (let slot = 0; slot < Math.max(perColumn, runs.length); slot++) {
+        out.push(runs[slot % runs.length] ?? null);
       }
     }
   }
@@ -126,14 +112,11 @@ export interface LetteringOptions {
   /** Flat bars before the first letter and after the last. */
   lead?: number;
   tail?: number;
-  /** Candles per glyph column (letterRuns). */
-  per?: number;
 }
 
 /**
- * `text` as candles. A stroke's candle has its body exactly over the stroke and wicks a little
- * past it; it's up when it sits higher than the bar before, so tops of letters come out up and
- * bottoms down. Flat bars sit on the baseline, small enough not to read as part of a letter.
+ * `text` as candles. A stroke's candle is an up candle with its body exactly over the stroke and
+ * wicks a hair past it. Flat bars sit on the baseline, too small to read as part of a letter.
  */
 export function letterCandles(text: string, options: LetteringOptions = {}): Candle[] {
   const {
@@ -144,17 +127,14 @@ export function letterCandles(text: string, options: LetteringOptions = {}): Can
     unit = 100,
     lead = 6,
     tail = 4,
-    per = 2,
   } = options;
-  const runs = [...quiet(lead), ...letterRuns(text, per), ...quiet(tail)];
+  const runs = [...quiet(lead), ...letterRuns(text), ...quiet(tail)];
   const price = (row: number) => base + (baselineRow - row) * unit;
-  let before = base;
   return runs.map((run, i) => {
     const t = start + i * interval;
     if (run === null) {
       const o = base + (random() - 0.5) * 0.1 * unit;
       const c = i === runs.length - 1 ? base : base + (random() - 0.5) * 0.1 * unit;
-      before = base;
       return {
         t,
         o,
@@ -166,14 +146,12 @@ export function letterCandles(text: string, options: LetteringOptions = {}): Can
     }
     const hi = price(run.top);
     const lo = price(run.bottom + 1);
-    const up = (hi + lo) / 2 >= before;
-    before = (hi + lo) / 2;
     return {
       t,
-      o: up ? lo : hi,
-      c: up ? hi : lo,
-      h: hi + random() * 0.15 * unit,
-      l: lo - random() * 0.15 * unit,
+      o: lo,
+      c: hi,
+      h: hi + random() * 0.08 * unit,
+      l: lo - random() * 0.08 * unit,
       v: Math.round(60 + (run.bottom - run.top + 1) * 12 + random() * 60),
     };
   });

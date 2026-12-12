@@ -5,7 +5,7 @@ import "../styles/soon.css";
 import { createChart, type Chart, type ChartOptions } from "../browser/chart/chart.ts";
 import { onThemeChange, themeState } from "../browser/theme-store.ts";
 import { capRows, letterCandles, letterRuns } from "../lib/lettering.ts";
-import { resolveTheme } from "../lib/theme/resolve.ts";
+import { resolveTheme, type ResolvedTheme } from "../lib/theme/resolve.ts";
 
 const section = document.querySelector<HTMLElement>(".soon");
 const hosts = [...document.querySelectorAll<HTMLElement>("[data-chart^='soon-']")];
@@ -18,25 +18,27 @@ const base = 100_000;
 const unit = 100;
 const pane = (capRows * unit) / 0.55;
 const prices = { lo: base - 0.35 * pane, hi: base + 0.65 * pane };
-const lead = 4;
-const tail = 3;
+// Flat bars at each end: few, so the words take the chart's width.
+const lead = 2;
+const tail = 2;
 
-// Nearly full-width bodies, so a stroke's candles close up into a solid bar.
-const theme = () => {
+/**
+ * The theme, with bodies a pixel wider than the bar spacing so a stroke's candles overlap into a
+ * solid bar with no seams. Bodies are an odd number of pixels wide (barWidth in
+ * src/lib/chart/scale.ts), so the width asked for is the next odd one up.
+ */
+function theme(host: HTMLElement, bars: number): ResolvedTheme {
   const { theme: id, mode } = themeState();
-  return { ...resolveTheme(id, mode), "candle-width": "0.95" };
-};
-
-/** Two candles per glyph column where they'd be at least 2.5 px apart, one otherwise. */
-function perFor(word: string, width: number): number {
-  const bars = letterRuns(word, 2).length + lead + tail;
-  return (width - 76) / bars >= 2.5 ? 2 : 1;
+  // The price axis is at least 64 px wide, so this spacing is at least the real one.
+  const step = Math.max(1, host.clientWidth - 64) / bars;
+  const body = 2 * Math.ceil(step / 2) + 1;
+  return { ...resolveTheme(id, mode), "candle-width": String((body + 0.5) / step) };
 }
 
-function printIn(chart: Chart, options: ChartOptions): void {
+function printIn(chart: Chart, options: ChartOptions, from: number): void {
   const last = options.data.length - 1;
   if (stillness.matches) return;
-  let cut = lead;
+  let cut = from;
   const frame = () => {
     cut += 2;
     options.features.cut = Math.min(cut, last);
@@ -48,29 +50,28 @@ function printIn(chart: Chart, options: ChartOptions): void {
 }
 
 let live: Array<{ chart: Chart; stop: () => void }> = [];
-let shape = "";
 
 function build(): void {
-  const words = phone.matches ? ["Coming", "soon"] : ["Coming soon"];
-  // One density for both words on a phone, so their strokes match.
-  const per = Math.min(...words.map((word, i) => perFor(word, hosts[i]?.clientWidth ?? 0)));
-  const next = `${words.join("|")}:${per}`;
-  if (next === shape) return;
-  shape = next;
   for (const { chart, stop } of live) {
     stop();
     chart.destroy();
   }
+  const words = phone.matches ? ["Coming", "soon"] : ["Coming soon"];
+  // Stacked words share one bar count, so their strokes are the same width; the shorter one is
+  // centred with flat bars.
+  const widest = Math.max(...words.map((word) => letterRuns(word).length));
   let start = Date.UTC(2026, 11, 14);
   live = words.map((word, i) => {
     const host = hosts[i];
     if (host === undefined) throw new Error(`missing chart ${i}`);
-    const data = letterCandles(word, { start, base, unit, lead, tail, per });
+    const spare = widest - letterRuns(word).length;
+    const edges = { lead: lead + Math.floor(spare / 2), tail: tail + Math.ceil(spare / 2) };
+    const data = letterCandles(word, { start, base, unit, ...edges });
     start += data.length * 3600e3;
     const options: ChartOptions = {
       data,
       features: { volume: true },
-      theme: theme(),
+      theme: theme(host, data.length),
       prices,
       topMin: 4,
       volumeShare: 0.05,
@@ -79,14 +80,22 @@ function build(): void {
       ...(section === null ? {} : { container: section }),
     };
     const chart = createChart(host, options);
-    const unfollow = onThemeChange(() => {
-      chart.setTheme(theme());
-    });
-    printIn(chart, options);
-    return { chart, stop: unfollow };
+    const restyle = () => {
+      chart.setTheme(theme(host, data.length));
+    };
+    const unfollow = onThemeChange(restyle);
+    const resize = new ResizeObserver(restyle);
+    resize.observe(host);
+    printIn(chart, options, edges.lead);
+    return {
+      chart,
+      stop: () => {
+        unfollow();
+        resize.disconnect();
+      },
+    };
   });
 }
 
 build();
 phone.addEventListener("change", build);
-addEventListener("resize", build);
