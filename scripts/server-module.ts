@@ -4,7 +4,7 @@ import type * as Server from "../src/server.tsx";
 
 export type ServerModule = typeof Server;
 
-const functions = ["findPage", "render", "scriptsOf"] as const;
+const functions = ["findPage", "render", "scriptsOf", "siteFiles"] as const;
 
 export function asServerModule(module: unknown): ServerModule {
   if (typeof module !== "object" || module === null) throw new TypeError("the renderer is not a module");

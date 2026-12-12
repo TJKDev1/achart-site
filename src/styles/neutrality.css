@@ -1,0 +1,56 @@
+/* The neutrality page (src/pages/Neutrality.tsx). */
+.neutral .lede {
+  max-width: 720px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+.rules {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 48px;
+  margin-top: 40px;
+}
+.rules li {
+  display: flex;
+  gap: 18px;
+  padding: 20px 0;
+  border-top: 1px solid var(--divider);
+}
+.rn {
+  flex: none;
+  width: 28px;
+  font-family: var(--font-readout);
+  font-weight: var(--price-readout-weight);
+  font-size: 22px;
+  line-height: 1.2;
+  color: var(--text-faint);
+}
+.rules h2 {
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.rules p {
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--text-muted);
+  max-width: 560px;
+}
+.neutral .check {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--divider);
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+@media (max-width: 760px) {
+  .rules {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .neutral .lede {
+    font-size: 16px;
+  }
+}

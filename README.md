@@ -28,6 +28,17 @@ lefthook install   # once per clone: the git hooks
 | `src/brand/`, `src/themes/` | Copies of the app's logo and theme files (`pnpm sync-brand`)                                                     |
 | `scripts/prerender.ts`      | Writes the HTML for each page after the Vite build                                                               |
 
+### Release, origin and site files
+
+Every fact about the current release (version, date, installers, sizes, checksums,
+requirements) is in `src/lib/release.ts`; until `released` is true the site says "Not released
+yet" instead of showing them, and a test holds a released release to real values. The site's
+origin for canonical URLs, link previews and the sitemap is `siteOrigin` in `src/lib/site.ts`.
+`siteFiles()` in `src/server.tsx` makes `sitemap.xml`, `robots.txt`, the icons and the Open Graph
+image from the page registry and `src/brand` at build time; the PNGs are drawn by
+`src/lib/raster.ts` and encoded by `src/lib/png.ts`. A page path ending in `.html`, such as
+`/404.html`, is written as that file (`pageFile` in `src/lib/site.ts`).
+
 ### Charts
 
 `createChart(host, { data, features, theme, ...tuning })` in `src/browser/chart/chart.ts` draws a

@@ -1,6 +1,6 @@
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { join } from "node:path";
+import { extname, join } from "node:path";
 import { defineConfig, type Plugin, type ViteDevServer } from "vite";
 import { asServerModule } from "./scripts/server-module.ts";
 import { themeStylesheet } from "./src/lib/theme/css.ts";
@@ -12,6 +12,13 @@ const clientEntries = Object.fromEntries(
     .map((name) => [name.slice(0, -".ts".length), `src/client/${name}`]),
 );
 
+const contentTypes: Record<string, string> = {
+  ".png": "image/png",
+  ".svg": "image/svg+xml",
+  ".txt": "text/plain; charset=utf-8",
+  ".xml": "application/xml",
+};
+
 async function renderInDev(
   server: ViteDevServer,
   req: IncomingMessage,
@@ -19,6 +26,12 @@ async function renderInDev(
 ): Promise<boolean> {
   const url = new URL(req.url ?? "/", "http://localhost");
   const renderer = asServerModule(await server.ssrLoadModule("/src/server.tsx"));
+  const file = renderer.siteFiles().find((site) => site.path === url.pathname);
+  if (file !== undefined) {
+    res.setHeader("content-type", contentTypes[extname(file.path)] ?? "application/octet-stream");
+    res.end(file.body());
+    return true;
+  }
   const page = renderer.findPage(url.pathname);
   if (page === undefined) return false;
   const html = renderer.render(page, {
@@ -62,8 +75,9 @@ function themeStyles(): Plugin {
   };
 }
 
-// `vite preview` serves dist/ the way a static host does: /docs/ is dist/docs/index.html, and
-// /docs redirects to /docs/. With appType "custom", Vite serves no HTML by itself.
+// `vite preview` serves dist/ the way a static host does: /docs/ is dist/docs/index.html, /docs
+// redirects to /docs/, and an address with no file gets dist/404.html. With appType "custom",
+// Vite serves no HTML by itself.
 function pagesInPreview(): Plugin {
   return {
     name: "achart-pages-preview",
@@ -78,6 +92,18 @@ function pagesInPreview(): Plugin {
           res.statusCode = 301;
           res.setHeader("location", `${url.pathname}/${url.search}`);
           res.end();
+          return;
+        }
+        const target = join(outDir, url.pathname);
+        if (!hasIndex && !(existsSync(target) && statSync(target).isFile())) {
+          const notFound = join(outDir, "404.html");
+          res.statusCode = 404;
+          if (existsSync(notFound)) {
+            res.setHeader("content-type", "text/html; charset=utf-8");
+            res.end(readFileSync(notFound));
+          } else {
+            res.end();
+          }
           return;
         }
         next();

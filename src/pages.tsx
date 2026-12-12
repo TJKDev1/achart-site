@@ -1,10 +1,12 @@
-// Every page on the site. A page's path ends in "/" and becomes dist/<path>/index.html.
+// Every page on the site. A page's path ends in "/" and becomes dist/<path>/index.html, or is a
+// file at the root such as /404.html (pageFile in src/lib/site.ts).
 import type { VNode } from "preact";
 import { Docs } from "./pages/Docs.tsx";
 import { Download } from "./pages/Download.tsx";
 import { Home } from "./pages/Home.tsx";
 import { Marketplace } from "./pages/Marketplace.tsx";
 import { Neutrality } from "./pages/Neutrality.tsx";
+import { NotFound } from "./pages/NotFound.tsx";
 
 export interface Page {
   path: string;
@@ -18,6 +20,8 @@ export interface Page {
    * must call `watchHeader` from src/browser/header.ts.
    */
   overlayHeader?: boolean;
+  /** Kept out of search engines and the sitemap, and given no canonical URL. */
+  noindex?: boolean;
   body: () => VNode;
 }
 
@@ -34,6 +38,7 @@ export const pages: Page[] = [
     path: "/download/",
     title: "Download",
     description: "AChart for Windows, macOS and Linux.",
+    scripts: ["src/client/download.ts"],
     body: Download,
   },
   {
@@ -47,6 +52,15 @@ export const pages: Page[] = [
     path: "/neutrality/",
     title: "Neutrality",
     description: "No exchange or broker pays for a place in AChart.",
+    scripts: ["src/client/neutrality.ts"],
     body: Neutrality,
+  },
+  {
+    path: "/404.html",
+    title: "Page not found",
+    description: "There's no page at this address.",
+    scripts: ["src/client/not-found.ts"],
+    noindex: true,
+    body: NotFound,
   },
 ];

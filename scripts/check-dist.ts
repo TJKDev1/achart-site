@@ -1,9 +1,11 @@
-// Checks the built site in dist/: every internal link and asset resolves, every `#id` link finds
-// its target, each page has one <h1>, and each page's JavaScript and CSS stay within budget.
+// Checks the built site in dist/: every internal link and asset resolves (including absolute URLs
+// on the site's origin, such as the canonical link and the Open Graph image), every `#id` link
+// finds its target, each page has one <h1>, and each page's JavaScript and CSS stay within budget.
 // The engine keeps a size budget for its wasm (scripts/check-wasm-size.sh); this is the site's.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { gzipSync } from "node:zlib";
+import { siteOrigin } from "../src/lib/site.ts";
 
 /** Gzipped bytes a page may load, summed over its files. */
 const budget = { js: 60 * 1024, css: 24 * 1024 };
@@ -32,6 +34,15 @@ function idsIn(html: string): Set<string> {
 
 const gzipped = (file: string) => gzipSync(readFileSync(file)).length;
 
+/** Every URL a page links or loads, with the site's own origin taken off. */
+function urlsIn(html: string): string[] {
+  const linked = [...html.matchAll(/\s(?:href|src)="(?<url>[^"]*)"/gu)].map((m) => m.groups?.["url"] ?? "");
+  const meta = [...html.matchAll(/\scontent="(?<url>[^"]*)"/gu)].map((m) => m.groups?.["url"] ?? "");
+  return [...linked, ...meta.filter((url) => url.startsWith(`${siteOrigin}/`))].map((url) =>
+    url.startsWith(`${siteOrigin}/`) ? url.slice(siteOrigin.length) : url,
+  );
+}
+
 const problems: string[] = [];
 const pages = htmlFiles(root);
 
@@ -43,8 +54,7 @@ for (const page of pages) {
   if (h1s !== 1) problems.push(`${name}: has ${h1s} <h1> elements, wants 1`);
 
   const size = { js: 0, css: 0 };
-  for (const match of html.matchAll(/\s(?:href|src)="(?<url>[^"]*)"/gu)) {
-    const url = match.groups?.["url"] ?? "";
+  for (const url of urlsIn(html)) {
     if (/^(?:[a-z]+:|\/\/)/iu.test(url)) continue;
     const [path = "", hash] = url.split("#");
     const target = path === "" ? page : fileFor(path.startsWith("/") ? path : join(name, "..", path));
