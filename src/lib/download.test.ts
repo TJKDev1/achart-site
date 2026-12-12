@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
   archLabel,
+  defaultInstaller,
   downloadLabel,
   downloadUrl,
   formatSize,
+  heroInstaller,
   installersFor,
+  menuGroups,
   platformOrder,
   releaseProblems,
+  versionLine,
 } from "./download.ts";
 import { operatingSystems } from "./os.ts";
 import { release, type Installer, type Release } from "./release.ts";
@@ -29,6 +33,7 @@ const macIntel: Installer = {
   bytes: 3,
   sha256: sha,
 };
+const macUniversal: Installer = { ...macArm, arch: "universal", file: "c.dmg" };
 const linux: Installer = { os: "Linux", format: ".deb", arch: "arm64", file: "a.deb", bytes: 4, sha256: sha };
 const out: Release = {
   released: true,
@@ -43,6 +48,13 @@ const out: Release = {
 describe("the release", () => {
   it("has an installer for every platform", () => {
     for (const os of operatingSystems) expect(installersFor(release, os).length).toBeGreaterThan(0);
+  });
+
+  it("gets the planned default installers", () => {
+    expect(defaultInstaller(release, "Windows")).toMatchObject({ format: ".msi", arch: "x64" });
+    expect(defaultInstaller(release, "macOS")).toMatchObject({ format: ".dmg", arch: "universal" });
+    expect(defaultInstaller(release, "Linux")).toMatchObject({ format: ".AppImage", arch: "x64" });
+    expect(installersFor(release, "macOS")).toHaveLength(1);
   });
 
   it("has real facts once it's out", () => {
@@ -68,6 +80,7 @@ describe("download", () => {
   it("names Mac processors the way Apple does", () => {
     expect(archLabel(macArm)).toBe("Apple silicon");
     expect(archLabel(macIntel)).toBe("Intel");
+    expect(archLabel(macUniversal)).toBe("Apple silicon and Intel");
     expect(archLabel(win)).toBe("x64");
     expect(archLabel(linux)).toBe("arm64");
   });
@@ -82,6 +95,69 @@ describe("download", () => {
     expect(downloadLabel({ ...out, released: false }, "Linux")).toBe("Not released yet");
     expect(downloadLabel(out)).toBe("Download");
     expect(downloadLabel({ ...out, released: false })).toBe("Not released yet");
+  });
+});
+
+const winArm: Installer = { ...win, arch: "arm64", file: "b.msi", bytes: 5 };
+const many: Release = { ...out, installers: [win, winArm, macUniversal, linux] };
+
+describe("the hero's download", () => {
+  it("defaults to the first installer listed for the platform", () => {
+    expect(defaultInstaller(many, "Windows")).toBe(win);
+    expect(defaultInstaller(many, "macOS")).toBe(macUniversal);
+    expect(defaultInstaller({ ...many, installers: [win] }, "Linux")).toBeUndefined();
+    expect(defaultInstaller(many)).toBeUndefined();
+  });
+
+  it("downloads directly only once it's out and the OS is known", () => {
+    expect(heroInstaller(many, "Windows")).toBe(win);
+    expect(heroInstaller(many)).toBeUndefined();
+    expect(heroInstaller({ ...many, released: false }, "Windows")).toBeUndefined();
+  });
+
+  it("writes the version line", () => {
+    expect(versionLine({ ...out, version: "1.2.0" }, { ...win, bytes: 84_213_000 })).toBe(
+      "v1.2.0 · .msi · 84.2 MB",
+    );
+  });
+});
+
+/** A menu entry for a file in `many`. */
+const entry = (format: string, arch: string, file: string) => ({
+  format,
+  arch,
+  size: "0.0 MB",
+  href: `https://example.com/v10.20.30/${file}`,
+  file: true,
+});
+
+describe("the hero's menu", () => {
+  it("lists every other installer, the visitor's platform first", () => {
+    expect(menuGroups(many, "Windows")).toEqual([
+      { os: "Windows", items: [entry(".msi", "arm64", "b.msi")] },
+      { os: "macOS", items: [entry(".dmg", "Apple silicon and Intel", "c.dmg")] },
+      { os: "Linux", items: [entry(".deb", "arm64", "a.deb")] },
+    ]);
+  });
+
+  it("drops a platform with nothing left and lists everything when the OS is unknown", () => {
+    expect(menuGroups(many, "macOS").map((group) => group.os)).toEqual(["Windows", "Linux"]);
+    expect(menuGroups(many).map((group) => group.items.length)).toEqual([2, 1, 1]);
+    expect(menuGroups(many, "Linux").map((group) => group.os)).toEqual(["Windows", "macOS"]);
+    const twoLinux = { ...many, installers: [...many.installers, { ...linux, file: "b.deb" }] };
+    expect(menuGroups(twoLinux, "Linux").map((group) => group.os)).toEqual(["Linux", "Windows", "macOS"]);
+  });
+
+  it("keeps the same entries before the release, each pointing at the download page", () => {
+    const before = menuGroups({ ...many, released: false }, "Windows");
+    expect(before.map((group) => group.items.length)).toEqual([1, 1, 1]);
+    expect(before[0]?.items[0]).toEqual({
+      format: ".msi",
+      arch: "arm64",
+      size: "Not released yet",
+      href: "/download/",
+      file: false,
+    });
   });
 });
 

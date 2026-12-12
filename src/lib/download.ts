@@ -15,9 +15,10 @@ export function downloadUrl(release: Release, installer: Installer): string {
   return `${release.downloads}${installer.file}`;
 }
 
-/** The chip on a download: Apple's names for the Mac's two kinds of processor. */
+/** The chip on a download: Apple's names for the Mac's processors. */
 export function archLabel(installer: Installer): string {
   if (installer.os !== "macOS") return installer.arch;
+  if (installer.arch === "universal") return "Apple silicon and Intel";
   return installer.arch === "arm64" ? "Apple silicon" : "Intel";
 }
 
@@ -30,6 +31,63 @@ export function formatSize(bytes: number): string {
 export function downloadLabel(release: Release, os?: Os): string {
   if (!release.released) return "Not released yet";
   return os === undefined ? "Download" : `Download for ${os}`;
+}
+
+/**
+ * The installer a visitor on `os` gets by default: the first release.ts lists for it, or none
+ * when the OS is unknown. That's x64 on Windows, which arm64 Windows runs too, the universal
+ * .dmg and the x64 AppImage.
+ */
+export function defaultInstaller(release: Release, os?: Os): Installer | undefined {
+  return release.installers.find((installer) => installer.os === os);
+}
+
+/** What the hero's main button downloads: nothing until the release is out and the OS is known. */
+export function heroInstaller(release: Release, os?: Os): Installer | undefined {
+  return release.released ? defaultInstaller(release, os) : undefined;
+}
+
+/** The line under the hero's button, such as "v1.2.0 · .msi · 84.2 MB". */
+export function versionLine(release: Release, installer: Installer): string {
+  return `v${release.version} · ${installer.format} · ${formatSize(installer.bytes)}`;
+}
+
+interface MenuItem {
+  format: string;
+  arch: string;
+  /** The size, or "Not released yet". */
+  size: string;
+  href: string;
+  /** Whether `href` is the file itself rather than the download page. */
+  file: boolean;
+}
+
+export interface MenuGroup {
+  os: Os;
+  items: MenuItem[];
+}
+
+/**
+ * The hero's "Other downloads" menu: every installer but the one the main button gets on `os`,
+ * grouped by platform, `os` first. Before the release each entry links to the download page,
+ * and the menu keeps the same entries, so launch changes no layout.
+ */
+export function menuGroups(release: Release, os?: Os): MenuGroup[] {
+  const main = defaultInstaller(release, os);
+  // Stryker disable next-line StringLiteral: with no OS, any name that isn't a platform's gives the same menu, because its group is empty and dropped
+  const groups = platformOrder(os ?? "Windows").map((platform) => ({
+    os: platform,
+    items: installersFor(release, platform)
+      .filter((installer) => installer !== main)
+      .map((installer) => ({
+        format: installer.format,
+        arch: archLabel(installer),
+        size: release.released ? formatSize(installer.bytes) : downloadLabel(release),
+        href: release.released ? downloadUrl(release, installer) : "/download/",
+        file: release.released,
+      })),
+  }));
+  return groups.filter((group) => group.items.length > 0);
 }
 
 /** What's wrong with a release's facts, if it says it's out: placeholders left, files missing. */
