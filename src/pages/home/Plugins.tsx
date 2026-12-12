@@ -88,7 +88,7 @@ function Request() {
         <div class="row">Draw on the chart</div>
       </div>
       <div class="acts">
-        <a class="link" href="/docs/#plugins">
+        <a class="link" href="/docs/build/plugins/first-plugin/">
           Write a plugin
         </a>
         <button type="button" class="btn btn-quiet">
