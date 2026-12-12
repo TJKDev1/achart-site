@@ -1,6 +1,6 @@
 # achart-site: notes for Claude
 
-AChart's website. Private until launch. Static: TSX pages rendered at build time with Preact,
+AChart's website. Public (for free CI); not deployed until launch. Static: TSX pages rendered at build time with Preact,
 small per-page TypeScript modules in the browser, Vite 8 and TypeScript 7. The rules are as
 strict as the engine's and the app's.
 
