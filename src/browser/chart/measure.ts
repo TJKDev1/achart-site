@@ -69,16 +69,16 @@ interface ScaleInput {
   cfg: ChartFeatures;
   g: Geometry;
   overlays: Overlay[];
-  /** Space kept free above the highest bar, and below the lowest. */
+  /** Space kept free above the highest bar. */
   topMin: number;
-  bottomMin: number;
+  volumeShare: number;
   prices: { lo: number; hi: number } | undefined;
 }
 
 /** The price scale for the visible bars (and bands and orders), clear of the overlays. */
-function priceScale({ data, cfg, g, overlays, topMin, bottomMin, prices }: ScaleInput): PriceScale {
+function priceScale({ data, cfg, g, overlays, topMin, volumeShare, prices }: ScaleInput): PriceScale {
   const study = studiesOf(data);
-  const volH = on(cfg.volume) ? g.priceH * 0.12 : 0;
+  const volH = on(cfg.volume) ? g.priceH * volumeShare : 0;
   let lo = Infinity;
   let hi = -Infinity;
   let maxV = 1;
@@ -97,7 +97,7 @@ function priceScale({ data, cfg, g, overlays, topMin, bottomMin, prices }: Scale
   }
   if (prices !== undefined) ({ lo, hi } = prices);
   if (hi <= lo) hi = lo + 1;
-  const bottom = g.priceH - volH - bottomMin;
+  const bottom = g.priceH - volH - 14;
   const { k, base } = fitPrices({ lo, hi, top: topMin, bottom, overlays, bars, spacing: g.step });
   return { lo, hi, volH, maxV, y: (p) => base - (p - lo) * k, p: (y) => lo + (base - y) / k };
 }
@@ -110,7 +110,7 @@ export interface FrameInput {
     data: readonly Candle[];
     features: ChartFeatures;
     topMin?: number;
-    bottomMin?: number;
+    volumeShare?: number;
     prices?: { lo: number; hi: number };
     frameTop?: number;
   };
@@ -127,7 +127,7 @@ export function buildFrame({ ctx, pen, T, options, view, overlays }: FrameInput)
     g,
     overlays,
     topMin: options.topMin ?? 16,
-    bottomMin: options.bottomMin ?? 14,
+    volumeShare: options.volumeShare ?? 0.12,
     prices: options.prices,
   });
   const bw = barWidth(g.step, Number(T["candle-width"]));

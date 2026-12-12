@@ -23,9 +23,10 @@ export interface ChartOptions {
   theme: ResolvedTheme;
   /** Target bar spacing in CSS pixels; sets how many bars fit. */
   barPx?: number;
-  /** Space kept free above the highest bar, and below the lowest. */
+  /** Space kept free above the highest bar. */
   topMin?: number;
-  bottomMin?: number;
+  /** The share of the price pane volume bars take, when shown. Defaults to 0.12. */
+  volumeShare?: number;
   /** Show this price range instead of fitting the bars shown, so bars appearing don't rescale it. */
   prices?: { lo: number; hi: number };
   /** Empty bars right of the last one. */
