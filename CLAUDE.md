@@ -7,7 +7,8 @@ strict as the engine's and the app's.
 ## Commands
 
 - Everything: `pnpm check` (types, lint, format, tests, unused code, prose), then `pnpm build`
-  (which also checks links, anchors, one `<h1>` per page and the size budget)
+  (which also checks links, anchors, one `<h1>` per page, the accessibility basics and the size
+  budget)
 - Types: `pnpm typecheck` (TypeScript 7, every strict flag in `tsconfig.json`)
 - Lint: `pnpm lint` (oxlint with type information; every warning fails)
 - Format: `pnpm format`, checked by `pnpm format:check`
