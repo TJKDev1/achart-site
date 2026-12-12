@@ -20,6 +20,8 @@ function Pitch() {
         <a class="btn btn-primary btn-lg" href="/download/" data-dl data-os="Windows">
           <WindowsIcon class="i-win" />
           <DownloadIcon class="i-dl" />
+          {/* Before the release the button's text doesn't say where it goes. */}
+          {!release.released && <span class="sr">Download: </span>}
           <span data-dl-label>{downloadLabel(release, "Windows")}</span>
         </a>
         <span class="alt" data-dl-alt>
@@ -32,7 +34,7 @@ function Pitch() {
 
 function ThemeBar() {
   return (
-    <fieldset class="themebar" data-ob="bottom">
+    <fieldset class="themebar" data-ob="bottom" data-needs-js>
       <legend class="lbl">Theme</legend>
       <div class="seg">
         {themeIds.map((id) => (

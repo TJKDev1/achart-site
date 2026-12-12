@@ -1,6 +1,7 @@
 // Loaded on every page: the theme stylesheet, the shared styles, and the mode controls.
 import "virtual:achart-themes.css";
 import "../styles/base.css";
+import { watchMenu } from "../browser/menu.ts";
 import { followThemeColor } from "../browser/theme-color.ts";
 import { onThemeChange, savedMode, setThemeState, themeState } from "../browser/theme-store.ts";
 import { hashChoice } from "../lib/theme/ids.ts";
@@ -17,6 +18,7 @@ toggle?.addEventListener("click", () => {
 onThemeChange(labelToggle);
 labelToggle();
 followThemeColor();
+watchMenu();
 
 // #light, #dark and theme ids in the URL apply without being saved.
 addEventListener("hashchange", () => {

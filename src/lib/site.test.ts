@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { absoluteUrl, pageFile, robotsTxt, siteOrigin, sitemapXml } from "./site.ts";
+import { absoluteUrl, inSection, pageFile, robotsTxt, siteOrigin, sitemapXml } from "./site.ts";
 
 describe("pageFile", () => {
   it("puts a directory path's page in its index.html", () => {
@@ -25,6 +25,30 @@ describe("pageFile", () => {
     ]) {
       expect(() => pageFile(path)).toThrow(`not a page path: ${path}`);
     }
+  });
+});
+
+describe("inSection", () => {
+  it("marks a section's own page and the pages under it", () => {
+    expect(inSection("/marketplace/", "/marketplace/")).toBe(true);
+    expect(inSection("/marketplace/harbor/", "/marketplace/")).toBe(true);
+    expect(inSection("/docs/", "/docs/")).toBe(true);
+    expect(inSection("/docs/scripting/alerts/", "/docs/")).toBe(true);
+  });
+
+  it("leaves other sections alone", () => {
+    expect(inSection("/download/", "/marketplace/")).toBe(false);
+    expect(inSection("/docs/", "/marketplace/")).toBe(false);
+    expect(inSection("/404.html", "/docs/")).toBe(false);
+  });
+
+  it("never marks links to part of a page, the home page or other sites", () => {
+    expect(inSection("/", "/#charting")).toBe(false);
+    expect(inSection("/docs/", "/docs/#start")).toBe(false);
+    expect(inSection("/docs/", "/")).toBe(false);
+    expect(inSection("/", "/")).toBe(false);
+    expect(inSection("/docs/", "https://github.com/TJKDev1/achart-app")).toBe(false);
+    expect(inSection("https://github.com/TJKDev1/achart-app/", "https://github.com/")).toBe(false);
   });
 });
 

@@ -15,6 +15,16 @@ export function pageFile(path: string): string {
   throw new Error(`not a page path: ${path}`);
 }
 
+/**
+ * Whether the header link `href` leads to the section the page at `path` is in: that page or one
+ * under it, so /docs/ is current all through the docs. Links to part of a page (`/#trading`), to
+ * the home page and to other sites never are.
+ */
+export function inSection(path: string, href: string): boolean {
+  if (!href.startsWith("/") || href === "/" || href.includes("#")) return false;
+  return path.startsWith(href);
+}
+
 export function absoluteUrl(path: string): string {
   return `${siteOrigin}${path}`;
 }

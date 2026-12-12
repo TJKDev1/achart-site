@@ -6,6 +6,7 @@ import {
   kindCounts,
   matches,
   parseFilter,
+  shownLabel,
   withRuns,
   type Filter,
 } from "./browse.ts";
@@ -117,6 +118,15 @@ describe("kindCounts", () => {
     });
     expect(kindCounts(items, { ...defaultFilter, query: "alpha" }).layout).toBe(1);
     expect(kindCounts(items, { ...defaultFilter, runs: "code" }).all).toBe(2);
+  });
+});
+
+describe("shownLabel", () => {
+  it("counts the listings shown", () => {
+    expect(shownLabel(0)).toBe("Nothing matches");
+    expect(shownLabel(1)).toBe("1 listing");
+    expect(shownLabel(2)).toBe("2 listings");
+    expect(shownLabel(24)).toBe("24 listings");
   });
 });
 

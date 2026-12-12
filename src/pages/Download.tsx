@@ -85,7 +85,7 @@ function More() {
 export function Download() {
   return (
     <div class="wrap">
-      <section class="pane">
+      <section class="pane page">
         <div class="phead">
           <h1>Download</h1>
           <p>

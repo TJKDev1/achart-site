@@ -89,6 +89,29 @@ describe("head", () => {
   });
 });
 
+/** The header links a page marks as its section. */
+const current = (path: string) =>
+  [...html(path).matchAll(/<a href="(?<href>[^"]*)" aria-current="page">/gu)].map((m) => m.groups?.["href"]);
+
+describe("header", () => {
+  it("marks the section the page is in", () => {
+    // Once in the wide nav and once in the narrow menu.
+    expect(current("/marketplace/")).toEqual(["/marketplace/", "/marketplace/"]);
+    expect(current("/marketplace/harbor/")).toEqual(["/marketplace/", "/marketplace/"]);
+    expect(current("/docs/")).toEqual(["/docs/", "/docs/"]);
+  });
+
+  it("puts the links behind a menu that works without a script", () => {
+    expect(html("/download/")).toMatch(
+      /<details class="menu" data-menu="true"><summary class="btn btn-quiet">Menu<\/summary><nav class="menu-links" aria-label="Main"><a href="\/#charting">/u,
+    );
+  });
+
+  it("marks nothing on pages outside the header's sections", () => {
+    for (const path of ["/", "/download/", "/neutrality/", "/404.html"]) expect(current(path)).toEqual([]);
+  });
+});
+
 describe("siteFiles", () => {
   const files = new Map(siteFiles().map((file) => [file.path, file.body()]));
 

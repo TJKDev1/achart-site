@@ -59,7 +59,7 @@ export function Card({ item }: { item: Item }) {
         </span>
         <span class="meta">
           <span class="kd">{kindName(item.kind)}</span>
-          <span class="nm">{item.name}</span>
+          <h2 class="nm">{item.name}</h2>
           <span class="by">{item.author}</span>
           <Runs item={item} />
         </span>

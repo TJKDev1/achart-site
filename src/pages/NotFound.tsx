@@ -3,7 +3,7 @@
 export function NotFound() {
   return (
     <div class="wrap">
-      <section class="pane nf">
+      <section class="pane page nf">
         <p class="nf-code num" aria-hidden="true">
           404
         </p>

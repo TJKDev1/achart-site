@@ -36,7 +36,7 @@ export function Open() {
             <span class="lic">
               {licence}
               <a class="link" href={`https://github.com/TJKDev1/${name}`}>
-                Source
+                Source<span class="sr"> of {name}</span>
               </a>
             </span>
           </div>

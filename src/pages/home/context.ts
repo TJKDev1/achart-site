@@ -88,9 +88,29 @@ export function onButton(
   });
 }
 
-/** Opens or closes a non-modal <dialog>. */
+// Where focus was when each open dialog opened, to give it back on close.
+const openers = new WeakMap<HTMLDialogElement, HTMLElement>();
+const closesOnEscape = new WeakSet<HTMLDialogElement>();
+
+/**
+ * Opens or closes a non-modal <dialog>. Opening moves focus to its first button and Escape closes
+ * it; closing gives focus back to what had it before, as the buttons that held it are gone.
+ */
 export function showDialog(dialog: HTMLElement, open: boolean): void {
   if (!(dialog instanceof HTMLDialogElement)) throw new TypeError("not a <dialog>");
-  if (open) dialog.show();
-  else dialog.close();
+  if (open) {
+    if (document.activeElement instanceof HTMLElement) openers.set(dialog, document.activeElement);
+    dialog.show();
+    dialog.querySelector("button")?.focus();
+    if (!closesOnEscape.has(dialog)) {
+      closesOnEscape.add(dialog);
+      dialog.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") showDialog(dialog, false);
+      });
+    }
+    return;
+  }
+  const hadFocus = dialog.contains(document.activeElement);
+  dialog.close();
+  if (hadFocus) openers.get(dialog)?.focus();
 }
