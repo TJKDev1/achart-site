@@ -1,3 +1,4 @@
+import { inSection } from "../lib/site.ts";
 import { Logo } from "./Logo.tsx";
 import { MoonIcon, SunIcon } from "./icons.tsx";
 
@@ -10,10 +11,11 @@ const nav = [
 ];
 
 /**
- * `overlay`: the header floats over a full-bleed hero, quiet until the page scrolls and without
- * its Download button until the hero's own has scrolled away (src/lib/header.ts runs it).
+ * `path` is the page's, to mark the section it's in. `overlay`: the header floats over a
+ * full-bleed hero, quiet until the page scrolls and without its Download button until the hero's
+ * own has scrolled away (src/browser/header.ts runs it).
  */
-export function Header({ overlay = false }: { overlay?: boolean }) {
+export function Header({ path, overlay = false }: { path: string; overlay?: boolean }) {
   return (
     <header class={overlay ? "top top-overlay" : "top"} data-header>
       <a href="/" class="top-logo" aria-label="AChart home">
@@ -21,7 +23,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
       </a>
       <nav class="nav" aria-label="Main">
         {nav.map((item) => (
-          <a key={item.href} href={item.href}>
+          <a key={item.href} href={item.href} aria-current={inSection(path, item.href) ? "page" : undefined}>
             {item.label}
           </a>
         ))}

@@ -176,6 +176,12 @@ button {
   color: var(--text);
   background: var(--hover);
 }
+/* The section this page is in: an underline as well as the colour. */
+.nav a[aria-current="page"] {
+  color: var(--text);
+  text-decoration: underline 2px;
+  text-underline-offset: 8px;
+}
 .push {
   flex: 1;
 }

@@ -39,7 +39,7 @@ export function Layout({ page, assets }: { page: Page; assets: Assets }) {
         <a class="skip" href="#main">
           Skip to content
         </a>
-        <Header overlay={page.overlayHeader ?? false} />
+        <Header path={page.path} overlay={page.overlayHeader ?? false} />
         <main id="main">{page.body()}</main>
         <Footer />
       </body>
