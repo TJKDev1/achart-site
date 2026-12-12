@@ -123,8 +123,8 @@
   align-items: center;
   gap: 8px;
 }
-.replay .btn[aria-pressed="true"] .when-off,
-.replay .btn:not([aria-pressed="true"]) .when-on {
+.replay .btn[data-playing] .when-off,
+.replay .btn:not([data-playing]) .when-on {
   display: none;
 }
 
@@ -287,7 +287,7 @@
 .perm:not([open]) {
   display: none;
 }
-.perm h4 {
+.perm h3 {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -817,6 +817,10 @@
   }
   .facts {
     grid-template-columns: 1fr 1fr;
+  }
+  /* Two columns of the full readout size break "No account" over two lines. */
+  .fact b {
+    font-size: min(var(--price-readout), 28px);
   }
   .repos {
     grid-template-columns: minmax(0, 1fr);
