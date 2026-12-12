@@ -1,0 +1,23 @@
+{
+  "name": "achart-site",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && vite build --ssr src/server.tsx --outDir .ssr && node scripts/prerender.ts",
+    "preview": "vite preview",
+    "check": "tsc --noEmit",
+    "sync-brand": "node scripts/sync-brand.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "preact": "^11.3.0",
+    "preact-render-to-string": "^6.8.4",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  },
+  "packageManager": "pnpm@12.4.1"
+}
