@@ -15,6 +15,18 @@ const nav = [
  * full-bleed hero, quiet until the page scrolls and without its Download button until the hero's
  * own has scrolled away (src/browser/header.ts runs it).
  */
+function Links({ path }: { path: string }) {
+  return (
+    <>
+      {nav.map((item) => (
+        <a key={item.href} href={item.href} aria-current={inSection(path, item.href) ? "page" : undefined}>
+          {item.label}
+        </a>
+      ))}
+    </>
+  );
+}
+
 export function Header({ path, overlay = false }: { path: string; overlay?: boolean }) {
   return (
     <header class={overlay ? "top top-overlay" : "top"} data-header>
@@ -22,13 +34,17 @@ export function Header({ path, overlay = false }: { path: string; overlay?: bool
         <Logo />
       </a>
       <nav class="nav" aria-label="Main">
-        {nav.map((item) => (
-          <a key={item.href} href={item.href} aria-current={inSection(path, item.href) ? "page" : undefined}>
-            {item.label}
-          </a>
-        ))}
+        <Links path={path} />
       </nav>
       <span class="push" />
+      {/* Narrow screens: the same links behind a disclosure, which opens without a script too
+          (src/browser/menu.ts adds Escape and closing on a link). */}
+      <details class="menu" data-menu>
+        <summary class="btn btn-quiet">Menu</summary>
+        <nav class="menu-links" aria-label="Main">
+          <Links path={path} />
+        </nav>
+      </details>
       <button class="iconbtn" type="button" data-mode-toggle data-needs-js aria-label="Light or dark mode">
         <SunIcon class="i-sun" />
         <MoonIcon class="i-moon" />
