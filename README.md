@@ -16,12 +16,38 @@ lefthook install   # once per clone: the git hooks
 
 ## Layout
 
-| Path                        | What's there                                                         |
-| --------------------------- | -------------------------------------------------------------------- |
-| `src/pages.tsx`             | Every page: its path, title and client scripts                       |
-| `src/pages/`                | The page bodies                                                      |
-| `src/components/`           | The layout, header, footer and logo                                  |
-| `src/client/`               | Code that runs in the browser; each file is an entry a page can name |
-| `src/styles/`               | CSS                                                                  |
-| `src/brand/`, `src/themes/` | Copies of the app's logo and theme files (`pnpm sync-brand`)         |
-| `scripts/prerender.ts`      | Writes the HTML for each page after the Vite build                   |
+| Path                        | What's there                                                                                                     |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `src/pages.tsx`             | Every page: its path, title, client scripts, and `overlayHeader` for a page that opens on a full-bleed hero      |
+| `src/pages/`                | The page bodies. `home/` holds the home page's sections: `*.tsx` markup, `*.client.ts` the browser code for each |
+| `src/components/`           | The layout, header (`<Header overlay>`), footer, logo, icons, `<ChartHost>` and `<Readout>`                      |
+| `src/client/`               | Code that runs in the browser; each file is an entry a page can name                                             |
+| `src/lib/`                  | Plain functions with Vitest tests: chart maths in `chart/`, themes in `theme/`, sample data in `home.ts`         |
+| `src/browser/`              | DOM and canvas code: the chart renderer in `chart/`, thumbnails, the theme store, the overlay header             |
+| `src/styles/`               | CSS: `base.css` on every page (header, footer, buttons, panes, readout), one file per page on top                |
+| `src/brand/`, `src/themes/` | Copies of the app's logo and theme files (`pnpm sync-brand`)                                                     |
+| `scripts/prerender.ts`      | Writes the HTML for each page after the Vite build                                                               |
+
+### Charts
+
+`createChart(host, { data, features, theme, ...tuning })` in `src/browser/chart/chart.ts` draws a
+candlestick chart that fills `host` (a `<ChartHost>`) and returns
+`{ setTheme, layout, draw, follow, destroy }`. `features` (`src/lib/chart/features.ts`) says what
+to draw: volume, moving averages, Bollinger, Ichimoku, anchored VWAP, volume profile, sample
+drawings, a lower pane, draggable orders, a replay `cut`. Change it in place and call `draw()`.
+Elements marked `data-ob="top"` or `"bottom"` beside the host are overlays the bars stay clear
+of, and a `<Readout>` beside it follows the crosshair. `makeCandles()` in `src/lib/chart/data.ts`
+makes the seeded sample series, so prerendered prices match the chart. `src/browser/mini.ts`
+draws thumbnails and sparklines, and `src/lib/chart/format.ts` formats prices and times.
+
+### Themes
+
+Every theme and mode is a block of CSS custom properties (`--bg`, `--text`, `--up`, …), written
+at build time from the theme files (`src/lib/theme/css.ts`, served as
+`virtual:achart-themes.css`). `<html data-theme data-mode>` picks one. An inline script in the
+layout (`src/lib/theme/bootstrap.ts`) sets both before first paint from the URL (`#light`,
+`#dark`, `#paper-light`), the visitor's saved choice (`achart-theme` and `achart-mode` in
+localStorage), or the system setting. In the browser, `setThemeState({ theme, mode })` and
+`onThemeChange(listener)` in `src/browser/theme-store.ts` switch it and follow it.
+`resolveTheme(id, mode)` in `src/lib/theme/resolve.ts` gives the same values as plain strings for
+canvases.

@@ -12,15 +12,16 @@ const columns = [
   {
     title: "Build",
     links: [
-      ["Docs", "/docs/"],
+      ["ChartScript", "/#script"],
+      ["Plugins", "/#plugins"],
       ["Marketplace", "/marketplace/"],
-      ["Plugins", "/docs/#plugins"],
     ],
   },
   {
     title: "Project",
     links: [
       ["Source", "https://github.com/TJKDev1/achart-app"],
+      ["Docs", "/docs/"],
       ["Neutrality", "/neutrality/"],
     ],
   },
@@ -29,17 +30,29 @@ const columns = [
 export function Footer() {
   return (
     <footer class="foot">
-      <Logo />
-      {columns.map((column) => (
-        <nav key={column.title} aria-label={column.title}>
-          <h2>{column.title}</h2>
-          {column.links.map(([label, href]) => (
-            <a key={href} href={href}>
-              {label}
+      <div class="wrap">
+        <div class="fgrid">
+          <div>
+            <a href="/" class="foot-logo" aria-label="AChart home">
+              <Logo />
             </a>
+          </div>
+          {columns.map((column) => (
+            <nav key={column.title} aria-label={column.title}>
+              <h2>{column.title}</h2>
+              {column.links.map(([label, href]) => (
+                <a key={label} href={href}>
+                  {label}
+                </a>
+              ))}
+            </nav>
           ))}
-        </nav>
-      ))}
+        </div>
+        <div class="fbase">
+          <span>GPL-3.0</span>
+          <span>No exchange pays for a place.</span>
+        </div>
+      </div>
     </footer>
   );
 }

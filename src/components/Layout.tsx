@@ -1,13 +1,11 @@
 import type { Assets } from "../server.tsx";
 import type { Page } from "../pages.tsx";
+import { themeBootstrap } from "../lib/theme/bootstrap.ts";
 import { Header } from "./Header.tsx";
 import { Footer } from "./Footer.tsx";
 
-// Runs before first paint so the page never flashes the wrong mode: #light or #dark in the URL,
-// then the visitor's saved choice, then the system setting.
-const modeBootstrap = `(()=>{const h=location.hash,s=localStorage.getItem("achart-mode");
-const m=/\\blight\\b/.test(h)?"light":/\\bdark\\b/.test(h)?"dark":s||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");
-document.documentElement.dataset.mode=m})()`;
+// Runs before first paint so the page never flashes the wrong theme or mode.
+const bootstrap = themeBootstrap();
 
 export function Layout({ page, assets }: { page: Page; assets: Assets }) {
   const title = page.path === "/" ? page.title : `${page.title} · AChart`;
@@ -19,7 +17,7 @@ export function Layout({ page, assets }: { page: Page; assets: Assets }) {
         <title>{title}</title>
         <meta name="description" content={page.description} />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-        <script dangerouslySetInnerHTML={{ __html: modeBootstrap }} />
+        <script dangerouslySetInnerHTML={{ __html: bootstrap }} />
         {assets.styles.map((href) => (
           <link key={href} rel="stylesheet" href={href} />
         ))}
@@ -28,7 +26,7 @@ export function Layout({ page, assets }: { page: Page; assets: Assets }) {
         ))}
       </head>
       <body>
-        <Header />
+        <Header overlay={page.overlayHeader ?? false} />
         <main>{page.body()}</main>
         <Footer />
       </body>

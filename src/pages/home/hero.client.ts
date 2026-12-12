@@ -1,0 +1,26 @@
+import { watchHeader } from "../../browser/header.ts";
+import { detectOs, operatingSystems } from "../../lib/os.ts";
+import { $, type Home } from "./context.ts";
+
+export function initHero(home: Home): void {
+  const hero = $("[data-hero]");
+  home.chart("hero", { volume: true, ma: true }, { barPx: 13, topMin: 76, rightPad: 10, frameTop: 64 });
+  watchHeader(hero);
+
+  // The download button names the visitor's OS; the others are a click away.
+  const os = detectOs(navigator.userAgent);
+  const button = $("[data-dl]", hero);
+  button.dataset.os = os;
+  $("[data-dl-os]", button).textContent = os;
+  const alt = $("[data-dl-alt]", hero);
+  alt.replaceChildren();
+  operatingSystems
+    .filter((other) => other !== os)
+    .forEach((other, i) => {
+      if (i) alt.append(" · ");
+      const link = document.createElement("a");
+      link.href = "/download/";
+      link.textContent = other;
+      alt.append(link);
+    });
+}
