@@ -1,6 +1,7 @@
 // The CSS custom properties for every theme and mode, written at build time from the theme files.
 // vite.config.ts serves the result as `virtual:achart-themes.css`, which base.ts imports, so every
 // page has every theme and switching is only a change of `data-theme` on <html>.
+import { legible } from "../contrast.ts";
 import { resolveTheme, colourKeys, type ResolvedTheme, type ThemeKey } from "./resolve.ts";
 import { defaultTheme, modes, themeIds, type Mode } from "./themes.ts";
 
@@ -19,8 +20,22 @@ export const cssKeys: readonly ThemeKey[] = [
   "heading-rule-color",
 ];
 
+/**
+ * Colours for code highlighting: the theme's first two series colours, moved toward its text
+ * where they'd read below AA on the page or a panel (some light themes' series are made for
+ * lines, not text).
+ */
+export function codeColours(theme: ResolvedTheme): { "code-1": string; "code-2": string } {
+  const grounds = [theme.bg, theme.surface];
+  return {
+    "code-1": legible(theme["series-1"], theme.text, grounds),
+    "code-2": legible(theme["series-2"], theme.text, grounds),
+  };
+}
+
 export function themeDeclarations(theme: ResolvedTheme, mode: Mode): string {
-  return [`color-scheme:${mode}`, ...cssKeys.map((key) => `--${key}:${theme[key]}`)].join(";");
+  const code = Object.entries(codeColours(theme)).map(([key, value]) => `--${key}:${value}`);
+  return [`color-scheme:${mode}`, ...cssKeys.map((key) => `--${key}:${theme[key]}`), ...code].join(";");
 }
 
 export function themeStylesheet(): string {
