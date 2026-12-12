@@ -1,11 +1,5 @@
 /* The marketplace index and item pages. Cards extend the home page's marketplace teaser. */
 
-.phead h1 {
-  font-size: 32px;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  font-weight: 650;
-}
 /* The quiet marker that the marketplace isn't open yet. */
 .tag.preview {
   font-size: 12px;
@@ -14,10 +8,6 @@
   border-radius: 999px;
   padding: 2px 10px;
   white-space: nowrap;
-}
-
-section.mkt {
-  padding-top: 56px;
 }
 
 /* ---- Filters -------------------------------------------------------------------- */

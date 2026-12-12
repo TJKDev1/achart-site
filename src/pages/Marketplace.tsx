@@ -48,13 +48,14 @@ function Filters() {
 export function Marketplace() {
   return (
     <div class="wrap">
-      <section class="pane mkt" data-market>
+      <section class="pane page mkt" data-market>
         <div class="phead">
           <h1>Marketplace</h1>
           <p>Sample listings. Not open yet.</p>
           <span class="tag preview">Preview</span>
         </div>
         <Filters />
+        <output class="sr" data-shown />
         <ul class="mcards" data-cards>
           {browse(catalogue, defaultFilter).map((item) => (
             <Card key={item.id} item={item} />
