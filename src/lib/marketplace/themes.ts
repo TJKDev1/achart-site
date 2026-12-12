@@ -1,6 +1,6 @@
 // Sample theme listings: each sets a few colours over one of the app's themes.
 import type { ThemeItem } from "./types.ts";
-import { free, source } from "./listing.ts";
+import { free } from "./listing.ts";
 
 export const themeItems: readonly ThemeItem[] = [
   {
@@ -10,7 +10,6 @@ export const themeItems: readonly ThemeItem[] = [
     author: "mira",
     summary: "Cool greys with a sea-blue tint.",
     licence: "CC-BY-4.0",
-    source: source("mira", "harbor"),
     price: free,
     base: "graphite",
     colours: {
@@ -58,7 +57,6 @@ export const themeItems: readonly ThemeItem[] = [
     author: "o.lindqvist",
     summary: "Ink on warm paper.",
     licence: "CC-BY-4.0",
-    source: source("o.lindqvist", "newsprint"),
     price: free,
     base: "paper",
     colours: {
@@ -105,7 +103,6 @@ export const themeItems: readonly ThemeItem[] = [
     author: "kofi.a",
     summary: "Warm and dim for late sessions.",
     licence: "MIT",
-    source: source("kofi.a", "night-shift"),
     price: free,
     base: "graphite",
     colours: {
@@ -149,7 +146,6 @@ export const themeItems: readonly ThemeItem[] = [
     author: "p.sato",
     summary: "Soft contrast, muted market colours.",
     licence: "MIT",
-    source: source("p.sato", "low-glare"),
     price: free,
     base: "slate",
     colours: {

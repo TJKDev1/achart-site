@@ -307,7 +307,6 @@ exports[`the listings as published > matches this listing 1`] = `
         "version": "2.1.0",
       },
     ],
-    "source": "https://example.org/mira/harbor",
     "summary": "Cool greys with a sea-blue tint.",
   },
   {
@@ -360,7 +359,6 @@ exports[`the listings as published > matches this listing 1`] = `
         "version": "1.4.2",
       },
     ],
-    "source": "https://example.org/o.lindqvist/newsprint",
     "summary": "Ink on warm paper.",
   },
   {
@@ -409,7 +407,6 @@ exports[`the listings as published > matches this listing 1`] = `
         "version": "0.9.0",
       },
     ],
-    "source": "https://example.org/kofi.a/night-shift",
     "summary": "Warm and dim for late sessions.",
   },
   {
@@ -462,7 +459,6 @@ exports[`the listings as published > matches this listing 1`] = `
         "version": "1.0.3",
       },
     ],
-    "source": "https://example.org/p.sato/low-glare",
     "summary": "Soft contrast, muted market colours.",
   },
   {
@@ -496,7 +492,6 @@ exports[`the listings as published > matches this listing 1`] = `
         "close",
       ],
     ],
-    "source": "https://example.org/mira/presets",
     "study": "ind.bb",
     "summary": "Bollinger bands, thin lines.",
   },
@@ -534,7 +529,6 @@ exports[`the listings as published > matches this listing 1`] = `
         "52",
       ],
     ],
-    "source": "https://example.org/h.tanaka/presets",
     "study": "ind.ichimoku",
     "summary": "Ichimoku with the classic periods.",
   },
@@ -569,7 +563,6 @@ exports[`the listings as published > matches this listing 1`] = `
         "30",
       ],
     ],
-    "source": "https://example.org/deniz/presets",
     "study": "ind.rsi",
     "summary": "RSI in a pane with its bands.",
   },
@@ -604,7 +597,6 @@ exports[`the listings as published > matches this listing 1`] = `
         "9",
       ],
     ],
-    "source": "https://example.org/r.okafor/presets",
     "study": "ind.macd",
     "summary": "MACD with a histogram.",
   },
@@ -643,7 +635,6 @@ exports[`the listings as published > matches this listing 1`] = `
       "a b",
       "c d",
     ],
-    "source": "https://example.org/lena.v/layouts",
     "summary": "Four charts, one per timeframe.",
   },
   {
@@ -681,7 +672,6 @@ exports[`the listings as published > matches this listing 1`] = `
       "c c b",
       "c c t",
     ],
-    "source": "https://example.org/j.mbeki/tape-reader",
     "summary": "A chart beside the order book and trades.",
   },
   {
@@ -715,7 +705,6 @@ exports[`the listings as published > matches this listing 1`] = `
       "a a",
       "b c",
     ],
-    "source": "https://example.org/s.ruiz/layouts",
     "summary": "The daily on top, two below.",
   },
   {
@@ -735,7 +724,6 @@ exports[`the listings as published > matches this listing 1`] = `
         "version": "1.0.0",
       },
     ],
-    "source": "https://example.org/ortiz/trend-kit",
     "studies": [
       "EMA 20",
       "EMA 50",
@@ -765,7 +753,6 @@ exports[`the listings as published > matches this listing 1`] = `
         "version": "1.2.0",
       },
     ],
-    "source": "https://example.org/r.okafor/session-vwap",
     "studies": [
       "Anchored VWAP",
       "Volume profile",
@@ -790,7 +777,6 @@ exports[`the listings as published > matches this listing 1`] = `
         "version": "1.0.0",
       },
     ],
-    "source": "https://example.org/h.tanaka/momentum-stack",
     "studies": [
       "EMA 20",
       "EMA 50",
@@ -829,7 +815,6 @@ exports[`the listings as published > matches this listing 1`] = `
       },
     ],
     "role": "indicator",
-    "source": "https://example.org/deniz/ema-cross",
     "summary": "Labels each cross of EMA 9 and 21.",
   },
   {
@@ -876,7 +861,6 @@ exports[`the listings as published > matches this listing 1`] = `
       },
     ],
     "role": "indicator",
-    "source": "https://example.org/kofi.a/cross-alerts",
     "summary": "Notifies you when the averages cross.",
   },
   {
@@ -926,7 +910,6 @@ exports[`the listings as published > matches this listing 1`] = `
       },
     ],
     "role": "strategy",
-    "source": "https://example.org/h.tanaka/ma-cross",
     "summary": "Trades the cross on paper.",
   },
   {
@@ -954,7 +937,6 @@ exports[`the listings as published > matches this listing 1`] = `
       },
     ],
     "role": "drawing",
-    "source": "https://example.org/j.mbeki/fib-levels",
     "summary": "Retracements with a trend line.",
   },
   {
@@ -986,7 +968,6 @@ exports[`the listings as published > matches this listing 1`] = `
       },
     ],
     "role": "drawing",
-    "source": "https://example.org/lena.v/zones",
     "summary": "Mark a zone, pin a note to it.",
   },
   {
@@ -1021,7 +1002,6 @@ exports[`the listings as published > matches this listing 1`] = `
       },
     ],
     "role": "source",
-    "source": "https://example.org/p.sato/csv-import",
     "summary": "Charts candles from your own files.",
   },
   {
@@ -1056,7 +1036,6 @@ exports[`the listings as published > matches this listing 1`] = `
       },
     ],
     "role": "panel",
-    "source": "https://example.org/kofi.a/journal",
     "summary": "Notes on each trade, kept locally.",
   },
   {
@@ -1152,7 +1131,6 @@ exports[`the listings as published > matches this listing 1`] = `
       },
     ],
     "role": "sink",
-    "source": "https://example.org/mira/webhook-alerts",
     "summary": "Sends fired alerts to your webhooks.",
   },
   {
@@ -1210,7 +1188,6 @@ exports[`the listings as published > matches this listing 1`] = `
       },
     ],
     "role": "sink",
-    "source": "https://example.org/o.lindqvist/signal-relay",
     "summary": "Forwards alerts to a chat relay.",
   },
   {
@@ -1279,7 +1256,6 @@ exports[`the listings as published > matches this listing 1`] = `
       },
     ],
     "role": "panel",
-    "source": "https://example.org/s.ruiz/position-sizer",
     "summary": "Sizes orders from your stop and risk.",
   },
 ]

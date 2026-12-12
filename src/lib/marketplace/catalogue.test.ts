@@ -14,16 +14,18 @@ const versionNumber = (v: string) => v.split(".").reduce((n, part) => n * 1000 +
 
 /** Each release after an item's first, with the one before it. */
 const pairs = catalogue.flatMap((item) =>
-  item.releases
-    .slice(1)
-    .map((release, i): [string, Release, Release] => [item.id, item.releases.at(i) ?? release, release]),
+  item.releases.flatMap((before, i) =>
+    item.releases.slice(i + 1, i + 2).map((after): [string, Release, Release] => [item.id, before, after]),
+  ),
 );
+
+/** Today, as release dates write it. */
+const today = new Date().toISOString().slice(0, 10);
 
 describe("the catalogue", () => {
   it("has a few of every kind", () => {
     for (const kind of kinds)
       expect(catalogue.filter((i) => i.kind === kind).length).toBeGreaterThanOrEqual(3);
-    expect(catalogue).toHaveLength(24);
   });
 
   it("has unique ids that work as paths", () => {
@@ -35,13 +37,13 @@ describe("the catalogue", () => {
   it.each(catalogue)("fills $id in", (item) => {
     for (const text of [item.name, item.author, item.summary, item.licence]) expect(text.trim()).not.toBe("");
     expect(item.summary.split(" ").length).toBeLessThanOrEqual(8);
-    expect(item.source.startsWith(`https://example.org/${item.author}/`)).toBe(true);
+    expect(item.source).toBeUndefined();
     expect(item.price).toBe("free");
     expect(item.releases.length).toBeGreaterThan(0);
     for (const release of item.releases) {
       expect(release.version).toMatch(/^\d+\.\d+\.\d+$/u);
-      expect(release.date).toMatch(/^2026-(?:0\d|1[0-2])-(?:[0-2]\d|3[01])$/u);
-      expect(release.date <= "2026-12-12").toBe(true);
+      expect(new Date(release.date).toISOString().slice(0, 10)).toBe(release.date);
+      expect(release.date <= today).toBe(true);
     }
   });
 

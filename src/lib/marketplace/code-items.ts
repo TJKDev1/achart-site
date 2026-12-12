@@ -1,7 +1,7 @@
 // Sample scripts and plugins, with the permissions each release asked for.
 import type { Permission } from "./permissions.ts";
 import type { CodeItem } from "./types.ts";
-import { free, source } from "./listing.ts";
+import { free } from "./listing.ts";
 
 const storage: Permission = { kind: "storage" };
 const notify: Permission = { kind: "notify" };
@@ -15,7 +15,6 @@ export const codeItems: readonly CodeItem[] = [
     author: "deniz",
     summary: "Labels each cross of EMA 9 and 21.",
     licence: "MIT",
-    source: source("deniz", "ema-cross"),
     price: free,
     role: "indicator",
     code: `<k>indicator</k> <s>"EMA cross"</s> <k>on chart</k>
@@ -39,7 +38,6 @@ export const codeItems: readonly CodeItem[] = [
     author: "kofi.a",
     summary: "Notifies you when the averages cross.",
     licence: "MIT",
-    source: source("kofi.a", "cross-alerts"),
     price: free,
     role: "indicator",
     code: `<k>indicator</k> <s>"Cross alerts"</s> <k>on chart</k>
@@ -64,7 +62,6 @@ export const codeItems: readonly CodeItem[] = [
     author: "h.tanaka",
     summary: "Trades the cross on paper.",
     licence: "MIT",
-    source: source("h.tanaka", "ma-cross"),
     price: free,
     role: "strategy",
     code: `<k>strategy</k> <s>"MA cross"</s> <k>on chart</k>
@@ -89,7 +86,6 @@ export const codeItems: readonly CodeItem[] = [
     author: "j.mbeki",
     summary: "Retracements with a trend line.",
     licence: "Apache-2.0",
-    source: source("j.mbeki", "fib-levels"),
     price: free,
     role: "drawing",
     plugin: "community.fib-levels",
@@ -106,7 +102,6 @@ export const codeItems: readonly CodeItem[] = [
     author: "lena.v",
     summary: "Mark a zone, pin a note to it.",
     licence: "MIT",
-    source: source("lena.v", "zones"),
     price: free,
     role: "drawing",
     plugin: "community.zones",
@@ -123,7 +118,6 @@ export const codeItems: readonly CodeItem[] = [
     author: "p.sato",
     summary: "Charts candles from your own files.",
     licence: "MIT",
-    source: source("p.sato", "csv-import"),
     price: free,
     role: "source",
     plugin: "community.csv-source",
@@ -139,7 +133,6 @@ export const codeItems: readonly CodeItem[] = [
     author: "kofi.a",
     summary: "Notes on each trade, kept locally.",
     licence: "GPL-3.0",
-    source: source("kofi.a", "journal"),
     price: free,
     role: "panel",
     plugin: "community.journal",
@@ -155,7 +148,6 @@ export const codeItems: readonly CodeItem[] = [
     author: "mira",
     summary: "Sends fired alerts to your webhooks.",
     licence: "MIT",
-    source: source("mira", "webhook-alerts"),
     price: free,
     role: "sink",
     plugin: "community.webhook-alerts",
@@ -181,7 +173,6 @@ export const codeItems: readonly CodeItem[] = [
     author: "o.lindqvist",
     summary: "Forwards alerts to a chat relay.",
     licence: "MPL-2.0",
-    source: source("o.lindqvist", "signal-relay"),
     price: free,
     role: "sink",
     plugin: "community.signal-relay",
@@ -209,7 +200,6 @@ export const codeItems: readonly CodeItem[] = [
     author: "s.ruiz",
     summary: "Sizes orders from your stop and risk.",
     licence: "MIT",
-    source: source("s.ruiz", "position-sizer"),
     price: free,
     role: "panel",
     plugin: "community.position-sizer",

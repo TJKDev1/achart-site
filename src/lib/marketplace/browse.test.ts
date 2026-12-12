@@ -18,7 +18,6 @@ const layout = (id: string, name: string, date: string, extra: Partial<LayoutIte
   author: "lena",
   summary: "Four charts",
   licence: "CC0-1.0",
-  source: "https://example.org/lena/x",
   price: "free",
   rows: ["a"],
   cells: [["a", "Chart"]],
@@ -36,7 +35,6 @@ const plugin = (id: string, name: string, date: string): PluginItem => ({
   author: "mira",
   summary: "Sends alerts",
   licence: "MIT",
-  source: "https://example.org/mira/x",
   price: "free",
   role: "sink",
   plugin: `community.${id}`,
@@ -60,6 +58,12 @@ describe("matches", () => {
     expect(matches(item, "  TAPE  ")).toBe(true);
     expect(matches(item, "mbeki layout")).toBe(true);
     expect(matches(item, "book reader")).toBe(true);
+  });
+
+  it("splits words on any white space", () => {
+    expect(matches(item, "tape\treader")).toBe(true);
+    expect(matches(item, "tape\u00A0reader")).toBe(true);
+    expect(matches(item, "\ttape\n")).toBe(true);
   });
 
   it("needs every word", () => {
@@ -153,6 +157,12 @@ describe("the query string", () => {
       order: "newest",
     });
     expect(parseFilter("?runs=code").runs).toBe("code");
+  });
+
+  it("drops a kind that data or code rules out", () => {
+    expect(parseFilter("?kind=plugin&runs=data")).toEqual({ ...defaultFilter, runs: "data" });
+    expect(parseFilter("?kind=theme&runs=code")).toEqual({ ...defaultFilter, runs: "code" });
+    expect(parseFilter("?kind=theme&runs=data").kind).toBe("theme");
   });
 
   it("falls back to the defaults", () => {

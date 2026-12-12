@@ -1,6 +1,6 @@
 // Sample presets, layouts and study sets: data that never runs code.
 import type { LayoutItem, PresetItem, StudySetItem } from "./types.ts";
-import { free, source } from "./listing.ts";
+import { free } from "./listing.ts";
 
 export const dataItems: ReadonlyArray<PresetItem | LayoutItem | StudySetItem> = [
   {
@@ -10,7 +10,6 @@ export const dataItems: ReadonlyArray<PresetItem | LayoutItem | StudySetItem> = 
     author: "mira",
     summary: "Bollinger bands, thin lines.",
     licence: "CC0-1.0",
-    source: source("mira", "presets"),
     price: free,
     study: "ind.bb",
     settings: [
@@ -28,7 +27,6 @@ export const dataItems: ReadonlyArray<PresetItem | LayoutItem | StudySetItem> = 
     author: "h.tanaka",
     summary: "Ichimoku with the classic periods.",
     licence: "CC0-1.0",
-    source: source("h.tanaka", "presets"),
     price: free,
     study: "ind.ichimoku",
     settings: [
@@ -49,7 +47,6 @@ export const dataItems: ReadonlyArray<PresetItem | LayoutItem | StudySetItem> = 
     author: "deniz",
     summary: "RSI in a pane with its bands.",
     licence: "CC0-1.0",
-    source: source("deniz", "presets"),
     price: free,
     study: "ind.rsi",
     settings: [
@@ -67,7 +64,6 @@ export const dataItems: ReadonlyArray<PresetItem | LayoutItem | StudySetItem> = 
     author: "r.okafor",
     summary: "MACD with a histogram.",
     licence: "CC0-1.0",
-    source: source("r.okafor", "presets"),
     price: free,
     study: "ind.macd",
     settings: [
@@ -85,7 +81,6 @@ export const dataItems: ReadonlyArray<PresetItem | LayoutItem | StudySetItem> = 
     author: "lena.v",
     summary: "Four charts, one per timeframe.",
     licence: "CC0-1.0",
-    source: source("lena.v", "layouts"),
     price: free,
     rows: ["a b", "c d"],
     cells: [
@@ -103,7 +98,6 @@ export const dataItems: ReadonlyArray<PresetItem | LayoutItem | StudySetItem> = 
     author: "j.mbeki",
     summary: "A chart beside the order book and trades.",
     licence: "CC0-1.0",
-    source: source("j.mbeki", "tape-reader"),
     price: free,
     rows: ["c c b", "c c t"],
     cells: [
@@ -123,7 +117,6 @@ export const dataItems: ReadonlyArray<PresetItem | LayoutItem | StudySetItem> = 
     author: "s.ruiz",
     summary: "The daily on top, two below.",
     licence: "CC0-1.0",
-    source: source("s.ruiz", "layouts"),
     price: free,
     rows: ["a a", "b c"],
     cells: [
@@ -140,7 +133,6 @@ export const dataItems: ReadonlyArray<PresetItem | LayoutItem | StudySetItem> = 
     author: "ortiz",
     summary: "Two moving averages and volume.",
     licence: "CC0-1.0",
-    source: source("ortiz", "trend-kit"),
     price: free,
     studies: ["EMA 20", "EMA 50", "Volume"],
     draws: { volume: true, ma: true },
@@ -153,7 +145,6 @@ export const dataItems: ReadonlyArray<PresetItem | LayoutItem | StudySetItem> = 
     author: "r.okafor",
     summary: "Anchored VWAP with a volume profile.",
     licence: "CC0-1.0",
-    source: source("r.okafor", "session-vwap"),
     price: free,
     studies: ["Anchored VWAP", "Volume profile", "Volume"],
     draws: { volume: true, avwap: true, volumeProfile: true },
@@ -169,7 +160,6 @@ export const dataItems: ReadonlyArray<PresetItem | LayoutItem | StudySetItem> = 
     author: "h.tanaka",
     summary: "Averages on the chart, ADX below.",
     licence: "CC0-1.0",
-    source: source("h.tanaka", "momentum-stack"),
     price: free,
     studies: ["EMA 20", "EMA 50", "ADX 14"],
     draws: { ma: true, pane: "adx" },

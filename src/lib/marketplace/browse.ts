@@ -18,11 +18,9 @@ export const defaultFilter: Filter = { kind: "all", runs: "all", query: "", orde
 /** Every word of `query` appears in the item's name, author, kind or summary. */
 export function matches(item: Item, query: string): boolean {
   const text = [item.name, item.author, kindName(item.kind), item.summary].join(" ").toLowerCase();
-  // Extra spaces give empty words, which every text includes.
-  return query
-    .toLowerCase()
-    .split(" ")
-    .every((word) => text.includes(word));
+  // Any white space parts words, such as a tab or no-break space pasted into `?q=`.
+  const words = query.toLowerCase().match(/\S+/gu) ?? [];
+  return words.every((word) => text.includes(word));
 }
 
 function runsMatch(item: Item, runs: Runs): boolean {
@@ -71,17 +69,21 @@ function isKind(value: string | null): value is Kind {
   return kinds.some((kind) => kind === value);
 }
 
-/** The filter a URL's query string asks for, such as `?kind=plugin&q=alerts`. */
+/**
+ * The filter a URL's query string asks for, such as `?kind=plugin&q=alerts`. A kind that data or
+ * code rules out drops, as it does when the switch changes.
+ */
 export function parseFilter(search: string): Filter {
   const params = new URLSearchParams(search);
   const kind = params.get("kind");
   const runs = params.get("runs");
-  return {
+  const filter: Filter = {
     kind: isKind(kind) ? kind : "all",
     runs: runs === "data" || runs === "code" ? runs : "all",
     query: params.get("q") ?? "",
     order: params.get("order") === "newest" ? "newest" : "name",
   };
+  return withRuns(filter, filter.runs);
 }
 
 /** The query string for `filter`, leaving out defaults; empty when everything is default. */

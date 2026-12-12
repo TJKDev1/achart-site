@@ -26,7 +26,6 @@ const plugin = (releases: PluginItem["releases"]): PluginItem => ({
   author: "a",
   summary: "s",
   licence: "MIT",
-  source: "https://example.org/a/p",
   price: "free",
   role: "sink",
   plugin: "community.p",

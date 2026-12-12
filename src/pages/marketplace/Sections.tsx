@@ -1,6 +1,7 @@
 // The item page's sections below the preview: the data flow and permissions of code items,
 // what a data item holds, and every item's versions.
 import { CodeParts } from "../../components/Code.tsx";
+import { SealIcon } from "../../components/icons.tsx";
 import { highlight } from "../../lib/code.ts";
 import { historyOf, isCode, latest, permissionRows } from "../../lib/marketplace/item.ts";
 import { flowOf, permissionLabel, plainWords, type FlowNode } from "../../lib/marketplace/permissions.ts";
@@ -12,7 +13,9 @@ function Node({ node }: { node: FlowNode }) {
       class={node.risky ? "fnode risky" : "fnode"}
       title={node.risky ? "Needs the verified tier" : undefined}
     >
+      {node.risky ? <SealIcon /> : null}
       {node.label}
+      {node.risky ? <span class="sr"> (needs the verified tier)</span> : null}
     </li>
   );
 }

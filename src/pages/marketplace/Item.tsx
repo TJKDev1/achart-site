@@ -131,14 +131,16 @@ function Facts({ item }: { item: Item }) {
           <dd class="num">{value}</dd>
         </div>
       ))}
-      <div>
-        <dt>Source</dt>
-        <dd>
-          <a class="link" href={item.source}>
-            {item.author}/{item.source.split("/").at(-1)}
-          </a>
-        </dd>
-      </div>
+      {item.source === undefined ? null : (
+        <div>
+          <dt>Source</dt>
+          <dd>
+            <a class="link" href={item.source}>
+              {item.author}/{item.source.split("/").at(-1)}
+            </a>
+          </dd>
+        </div>
+      )}
     </dl>
   );
 }

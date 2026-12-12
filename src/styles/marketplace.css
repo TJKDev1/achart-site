@@ -393,8 +393,16 @@ section.mkt {
   overflow-wrap: anywhere;
 }
 .fnode.risky {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   border-color: var(--warning);
   font-weight: 600;
+}
+.fnode.risky svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
 }
 .fself {
   display: flex;

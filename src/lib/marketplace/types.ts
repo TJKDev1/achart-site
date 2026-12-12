@@ -32,7 +32,8 @@ interface Common {
   /** One short line. */
   summary: string;
   licence: string;
-  source: string;
+  /** The listing's source repository. Sample listings have none. */
+  source?: string;
   price: Price;
 }
 
