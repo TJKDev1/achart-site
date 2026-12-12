@@ -65,6 +65,8 @@ Fix what they report; never silence them.
 ## Workflow
 
 - Conventional Commits (`feat(home): ...`), subjects of 72 characters at most; a hook checks
-  them. Small changes go straight to `main`. Larger ones (a new page, a dependency, the build
-  pipeline, >~300 lines) go in a PR with green CI and an independent `/code-review` before
-  merging.
+  them.
+- Every change goes through a PR: `main` requires CI's `required` job (engine ADR 0069). Turn on
+  auto-merge with `gh pr merge --auto --squash` and move on; don't poll CI with sleep loops. A
+  change to only the root Markdown files skips the build. Larger changes (a new page, a
+  dependency, the build pipeline, >~300 lines) also need an independent `/code-review` first.
