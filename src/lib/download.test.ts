@@ -129,7 +129,6 @@ const entry = (format: string, arch: string, file: string) => ({
   arch,
   size: "0.0 MB",
   href: `https://example.com/v10.20.30/${file}`,
-  file: true,
 });
 
 describe("the hero's menu", () => {
@@ -157,7 +156,6 @@ describe("the hero's menu", () => {
       arch: "arm64",
       size: undefined,
       href: "/download/",
-      file: false,
     });
   });
 

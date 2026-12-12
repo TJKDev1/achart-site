@@ -57,9 +57,8 @@ interface MenuItem {
   arch: string;
   /** None before the release: the menu says once that nothing is out (menuNote). */
   size: string | undefined;
+  /** The file itself, or the download page before the release. */
   href: string;
-  /** Whether `href` is the file itself rather than the download page. */
-  file: boolean;
 }
 
 export interface MenuGroup {
@@ -84,7 +83,6 @@ export function menuGroups(release: Release, os?: Os): MenuGroup[] {
         arch: archLabel(installer),
         size: release.released ? formatSize(installer.bytes) : undefined,
         href: release.released ? downloadUrl(release, installer) : "/download/",
-        file: release.released,
       })),
   }));
   return groups.filter((group) => group.items.length > 0);

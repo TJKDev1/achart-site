@@ -11,7 +11,7 @@ const source = "https://github.com/TJKDev1/achart-app#building-and-running";
 
 function Get({ installer }: { installer: Installer }) {
   return (
-    <a class="btn btn-get" href={downloadUrl(release, installer)} download>
+    <a class="btn btn-get" href={downloadUrl(release, installer)}>
       <DownloadIcon />
       Download
     </a>
