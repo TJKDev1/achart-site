@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "vitest",
+  "vitest": {
+    "configFile": "vitest.config.ts"
+  },
+  "mutate": ["src/lib/**/*.ts", "!src/lib/**/*.test.ts"],
+  "reporters": ["clear-text", "progress"],
+  "thresholds": {
+    "high": 100,
+    "low": 100,
+    "break": 100
+  },
+  "tempDirName": ".stryker-tmp",
+  "tsconfigFile": "stryker-has-no-tsconfig.json",
+  "$comment": "tsconfigFile names a file that doesn't exist: Stryker rewrites the tsconfig with TypeScript's JS API, which TypeScript 7 doesn't have. Vitest doesn't read the tsconfig for this repo's tests, so nothing needs rewriting.",
+  "plugins": ["@stryker-mutator/vitest-runner"],
+  "concurrency": 8
+}

@@ -21,10 +21,10 @@ export function Layout({ page, assets }: { page: Page; assets: Assets }) {
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <script dangerouslySetInnerHTML={{ __html: modeBootstrap }} />
         {assets.styles.map((href) => (
-          <link rel="stylesheet" href={href} />
+          <link key={href} rel="stylesheet" href={href} />
         ))}
         {assets.scripts.map((src) => (
-          <script type="module" src={src} />
+          <script key={src} type="module" src={src} />
         ))}
       </head>
       <body>
