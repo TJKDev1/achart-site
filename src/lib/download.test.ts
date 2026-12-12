@@ -80,6 +80,8 @@ describe("download", () => {
   it("says when there's nothing to download yet", () => {
     expect(downloadLabel(out, "Linux")).toBe("Download for Linux");
     expect(downloadLabel({ ...out, released: false }, "Linux")).toBe("Not released yet");
+    expect(downloadLabel(out)).toBe("Download");
+    expect(downloadLabel({ ...out, released: false })).toBe("Not released yet");
   });
 });
 

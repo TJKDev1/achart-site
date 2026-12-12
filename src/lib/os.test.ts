@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { desktopOs, detectOs, operatingSystems } from "./os.ts";
+import { desktopOs, operatingSystems } from "./os.ts";
 
 const agents = {
   mac: "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5)",
@@ -40,16 +40,7 @@ describe("desktopOs", () => {
   });
 });
 
-describe("detectOs", () => {
-  it("offers the desktop OS, Linux on ChromeOS, and Windows otherwise", () => {
-    expect(detectOs(agents.mac)).toBe("macOS");
-    expect(detectOs(agents.linux)).toBe("Linux");
-    expect(detectOs(agents.chromeOs)).toBe("Linux");
-    expect(detectOs(agents.android)).toBe("Windows");
-    expect(detectOs(agents.iphone)).toBe("Windows");
-    expect(detectOs("")).toBe("Windows");
-  });
-
+describe("operatingSystems", () => {
   it("lists the desktop systems", () => {
     expect(operatingSystems).toEqual(["Windows", "macOS", "Linux"]);
   });

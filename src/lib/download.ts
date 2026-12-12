@@ -26,9 +26,10 @@ export function formatSize(bytes: number): string {
   return `${(bytes / 1e6).toFixed(1)} MB`;
 }
 
-/** The label of a button that downloads AChart for `os`. */
-export function downloadLabel(release: Release, os: Os): string {
-  return release.released ? `Download for ${os}` : "Not released yet";
+/** The label of a button that downloads AChart for `os`, or for no OS in particular. */
+export function downloadLabel(release: Release, os?: Os): string {
+  if (!release.released) return "Not released yet";
+  return os === undefined ? "Download" : `Download for ${os}`;
 }
 
 /** What's wrong with a release's facts, if it says it's out: placeholders left, files missing. */
