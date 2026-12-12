@@ -55,8 +55,8 @@ export function versionLine(release: Release, installer: Installer): string {
 interface MenuItem {
   format: string;
   arch: string;
-  /** The size, or "Not released yet". */
-  size: string;
+  /** None before the release: the menu says once that nothing is out (menuNote). */
+  size: string | undefined;
   href: string;
   /** Whether `href` is the file itself rather than the download page. */
   file: boolean;
@@ -69,8 +69,8 @@ export interface MenuGroup {
 
 /**
  * The hero's "Other downloads" menu: every installer but the one the main button gets on `os`,
- * grouped by platform, `os` first. Before the release each entry links to the download page,
- * and the menu keeps the same entries, so launch changes no layout.
+ * grouped by platform, `os` first. Before the release each entry links to the download page
+ * without a size, and the menu keeps the same entries, so launch changes no layout.
  */
 export function menuGroups(release: Release, os?: Os): MenuGroup[] {
   const main = defaultInstaller(release, os);
@@ -82,12 +82,17 @@ export function menuGroups(release: Release, os?: Os): MenuGroup[] {
       .map((installer) => ({
         format: installer.format,
         arch: archLabel(installer),
-        size: release.released ? formatSize(installer.bytes) : downloadLabel(release),
+        size: release.released ? formatSize(installer.bytes) : undefined,
         href: release.released ? downloadUrl(release, installer) : "/download/",
         file: release.released,
       })),
   }));
   return groups.filter((group) => group.items.length > 0);
+}
+
+/** The line at the top of that menu: "Not released yet" before the release, nothing after. */
+export function menuNote(release: Release): string | undefined {
+  return release.released ? undefined : downloadLabel(release);
 }
 
 /** What's wrong with a release's facts, if it says it's out: placeholders left, files missing. */

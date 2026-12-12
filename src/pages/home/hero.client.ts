@@ -5,6 +5,7 @@ import {
   downloadUrl,
   heroInstaller,
   menuGroups,
+  menuNote,
   versionLine,
   type MenuGroup,
 } from "../../lib/download.ts";
@@ -38,10 +39,10 @@ export function initHero(home: Home): void {
   button.ariaHasPopup = "menu";
   button.ariaExpanded = "false";
   button.append(...more.childNodes);
-  const menu = buildMenu(menuGroups(release, os));
-  button.setAttribute("aria-controls", menu.id);
-  more.replaceWith(button, menu);
-  menuButton(button, menu);
+  const popup = buildPopup(menuGroups(release, os), menuNote(release));
+  button.setAttribute("aria-controls", "dl-menu");
+  more.replaceWith(button, popup);
+  menuButton(button, popup);
 }
 
 function el(tag: string, className: string, text = ""): HTMLElement {
@@ -61,12 +62,21 @@ function menuItem(href: string, file: boolean): HTMLAnchorElement {
   return link;
 }
 
-function buildMenu(groups: MenuGroup[]): HTMLElement {
-  const menu = el("div", "dlm");
+// The note sits outside the menu, which may hold only items, groups and separators; the menu
+// points at it with aria-describedby.
+function buildPopup(groups: MenuGroup[], note: string | undefined): HTMLElement {
+  const popup = el("div", "dlm");
+  popup.hidden = true;
+  const menu = el("div", "dlm-menu");
   menu.id = "dl-menu";
   menu.role = "menu";
   menu.ariaLabel = "Other downloads";
-  menu.hidden = true;
+  if (note !== undefined) {
+    const line = el("div", "dlm-note", note);
+    line.id = "dl-menu-note";
+    menu.setAttribute("aria-describedby", line.id);
+    popup.append(line);
+  }
   for (const group of groups) {
     const box = el("div", "dlm-group");
     box.role = "group";
@@ -76,11 +86,8 @@ function buildMenu(groups: MenuGroup[]): HTMLElement {
     box.append(label);
     for (const item of group.items) {
       const link = menuItem(item.href, item.file);
-      link.append(
-        el("span", "fmt", item.format),
-        el("span", "chip", item.arch),
-        el("span", "size num", item.size),
-      );
+      link.append(el("span", "fmt", item.format), el("span", "chip", item.arch));
+      if (item.size !== undefined) link.append(el("span", "size num", item.size));
       box.append(link);
     }
     menu.append(box);
@@ -90,5 +97,6 @@ function buildMenu(groups: MenuGroup[]): HTMLElement {
   const all = menuItem("/download/", false);
   all.textContent = "All downloads";
   menu.append(rule, all);
-  return menu;
+  popup.append(menu);
+  return popup;
 }

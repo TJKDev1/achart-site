@@ -85,6 +85,11 @@
   border-radius: var(--radius-popover);
   font-size: 14px;
 }
+.dlm-note {
+  padding: 4px 10px 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
 .dlm-group + .dlm-group {
   margin-top: 6px;
 }
@@ -110,9 +115,13 @@
   min-width: 5.5em;
   font-weight: 500;
 }
+/* As tall as the row's text line (14 px at 1.5), the label centred in it. */
 .dlm-item .chip {
-  padding: 1px 6px;
-  line-height: 16px;
+  display: inline-flex;
+  align-items: center;
+  height: 21px;
+  padding: 0 6px;
+  line-height: 1;
   border: 1px solid var(--control-border);
   border-radius: var(--radius-control);
   font-size: 12px;

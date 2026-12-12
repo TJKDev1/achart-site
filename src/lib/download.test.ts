@@ -8,6 +8,7 @@ import {
   heroInstaller,
   installersFor,
   menuGroups,
+  menuNote,
   platformOrder,
   releaseProblems,
   versionLine,
@@ -154,10 +155,15 @@ describe("the hero's menu", () => {
     expect(before[0]?.items[0]).toEqual({
       format: ".msi",
       arch: "arm64",
-      size: "Not released yet",
+      size: undefined,
       href: "/download/",
       file: false,
     });
+  });
+
+  it("says once that nothing is out yet", () => {
+    expect(menuNote({ ...many, released: false })).toBe("Not released yet");
+    expect(menuNote(many)).toBeUndefined();
   });
 });
 
