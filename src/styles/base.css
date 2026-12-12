@@ -185,6 +185,45 @@ button {
 .push {
   flex: 1;
 }
+/* The narrow header's menu: a <details> whose links drop below the header, over the page, so
+   opening it moves nothing. */
+.menu {
+  display: none;
+}
+.menu summary {
+  list-style: none;
+}
+.menu summary::-webkit-details-marker {
+  display: none;
+}
+.menu[open] summary {
+  background: var(--selection);
+}
+.menu-links {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  padding: 8px var(--pad) 16px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--divider);
+}
+.menu-links a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 16px;
+  color: var(--text-muted);
+}
+.menu-links a + a {
+  border-top: 1px solid var(--divider);
+}
+.menu-links a[aria-current="page"] {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: underline 2px;
+  text-underline-offset: 6px;
+}
 .iconbtn {
   width: 34px;
   height: 34px;
@@ -485,6 +524,14 @@ pre.code .c {
   inset: 0;
   display: block;
 }
+/* Keyboard handles over a chart's order lines (src/browser/chart/order-keys.ts): seen only as
+   a focus ring, and the pointer passes through to the canvas. */
+.order-key {
+  position: absolute;
+  left: 0;
+  height: 16px;
+  pointer-events: none;
+}
 .chost.grab {
   cursor: grabbing;
 }
@@ -600,6 +647,9 @@ pre.code .c {
   }
   .nav {
     display: none;
+  }
+  .menu {
+    display: block;
   }
   .top {
     gap: 12px;

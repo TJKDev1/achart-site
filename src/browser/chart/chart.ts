@@ -7,13 +7,13 @@
 // them. A `.readout` in the container (see <Readout>) follows the crosshair.
 import type { Candle } from "../../lib/chart/data.ts";
 import type { ChartFeatures, OrderKey, Orders } from "../../lib/chart/features.ts";
-import { readoutValues } from "../../lib/chart/readout.ts";
 import type { ResolvedTheme } from "../../lib/theme/resolve.ts";
-import { writeReadout } from "../readout.ts";
+import { readBar } from "../readout.ts";
 import { axes, crosshair, frameLines, lowerPane } from "./axes.ts";
 import { priceArea } from "./drawings.ts";
 import { orderKeys, type Frame, type PriceScale } from "./frame.ts";
 import { buildFrame, geometry, overlaysIn, type View } from "./measure.ts";
+import { OrderKeys } from "./order-keys.ts";
 import { Pen } from "./pen.ts";
 
 export interface ChartOptions {
@@ -67,6 +67,7 @@ class CanvasChart implements Chart {
   #drag: { x: number; right: number } | null = null;
   #orderDrag: OrderKey | null = null;
   #lastScale: PriceScale | null = null;
+  #orderKeys: OrderKeys | null = null;
 
   constructor(host: HTMLElement, options: ChartOptions) {
     this.#host = host;
@@ -80,6 +81,13 @@ class CanvasChart implements Chart {
     this.#pen = new Pen(ctx);
     this.#viewport.right = this.#end() + this.#pad();
     this.#listen();
+    const { orders } = options.features;
+    if (orders !== undefined) {
+      this.#orderKeys = new OrderKeys(host, orders, () => {
+        options.onOrders?.(orders);
+        this.draw();
+      });
+    }
     this.#observer = new ResizeObserver(() => {
       this.layout();
     });
@@ -126,6 +134,7 @@ class CanvasChart implements Chart {
     this.#abort.abort();
     cancelAnimationFrame(this.#raf);
     this.#canvas.remove();
+    this.#orderKeys?.remove();
   }
 
   #pad(): number {
@@ -165,12 +174,13 @@ class CanvasChart implements Chart {
     const pane = lowerPane(f);
     frameLines(f);
     axes(f, ticks, pane, lastY);
+    this.#orderKeys?.place(f.ps, f.g.plotW);
     const { x, y, inside } = this.#pointer;
     const over = inside && x < f.g.plotW;
     const bar = over ? Math.max(f.g.i0, Math.min(f.g.i1, Math.round(x / f.g.step + f.g.first - 0.5))) : f.end;
     if (over && y < f.g.height - f.g.timeH && this.#orderDrag === null) crosshair(f, { x, y }, bar, pane);
     const readout = this.#container.querySelector(".readout");
-    if (readout !== null) writeReadout(readout, readoutValues(f.data, bar, f.end));
+    if (readout !== null) readBar(readout, f.data, bar, f.end);
   }
 
   #nearOrder(y: number): OrderKey | null {
@@ -238,7 +248,7 @@ class CanvasChart implements Chart {
     this.#pointer = { x: e.clientX - r.left, y: e.clientY - r.top, inside: true };
     const { orders: placed } = this.#options.features;
     if (this.#orderDrag !== null && placed !== undefined && this.#lastScale !== null) {
-      placed[this.#orderDrag] = Math.round(this.#lastScale.p(this.#pointer.y) / 5) * 5;
+      this.#orderKeys?.drag(this.#orderDrag, this.#lastScale.p(this.#pointer.y));
       this.#options.onOrders?.(placed);
     } else if (this.#drag !== null) {
       const { count } = this.#viewport;
