@@ -16,17 +16,17 @@ lefthook install   # once per clone: the git hooks
 
 ## Layout
 
-| Path                        | What's there                                                                                                     |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `src/pages.tsx`             | Every page: its path, title, client scripts, and `overlayHeader` for a page that opens on a full-bleed hero      |
-| `src/pages/`                | The page bodies. `home/` holds the home page's sections: `*.tsx` markup, `*.client.ts` the browser code for each |
-| `src/components/`           | The layout, header (`<Header overlay>`), footer, logo, icons, `<ChartHost>` and `<Readout>`                      |
-| `src/client/`               | Code that runs in the browser; each file is an entry a page can name                                             |
-| `src/lib/`                  | Plain functions with Vitest tests: chart maths in `chart/`, themes in `theme/`, sample data in `home.ts`         |
-| `src/browser/`              | DOM and canvas code: the chart renderer in `chart/`, thumbnails, the theme store, the overlay header             |
-| `src/styles/`               | CSS: `base.css` on every page (header, footer, buttons, panes, readout), one file per page on top                |
-| `src/brand/`, `src/themes/` | Copies of the app's logo and theme files (`pnpm sync-brand`)                                                     |
-| `scripts/prerender.ts`      | Writes the HTML for each page after the Vite build                                                               |
+| Path                        | What's there                                                                                                                                                  |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/pages.tsx`             | Every page: its path, title, client scripts, and `overlayHeader` for a page that opens on a full-bleed hero                                                   |
+| `src/pages/`                | The page bodies. `home/` holds the home page's sections: `*.tsx` markup, `*.client.ts` the browser code for each                                              |
+| `src/components/`           | The layout, header (`<Header overlay>`), footer, logo, icons, `<ChartHost>` and `<Readout>`                                                                   |
+| `src/client/`               | Code that runs in the browser; each file is an entry a page can name                                                                                          |
+| `src/lib/`                  | Plain functions with Vitest tests: chart maths in `chart/`, themes in `theme/`, sample data in `home.ts`, the marketplace's sample listings in `marketplace/` |
+| `src/browser/`              | DOM and canvas code: the chart renderer in `chart/`, thumbnails, the theme store, the overlay header                                                          |
+| `src/styles/`               | CSS: `base.css` on every page (header, footer, buttons, panes, readout), one file per page on top                                                             |
+| `src/brand/`, `src/themes/` | Copies of the app's logo and theme files (`pnpm sync-brand`)                                                                                                  |
+| `scripts/prerender.ts`      | Writes the HTML for each page after the Vite build                                                                                                            |
 
 ### Release, origin and site files
 
