@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && vite build --ssr src/server.tsx --outDir .ssr && node scripts/prerender.ts && node scripts/check-dist.ts",
+    "build:soon": "vite build --mode soon && vite build --ssr src/server.tsx --outDir .ssr && node scripts/prerender.ts soon && node scripts/check-dist.ts soon",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --type-aware --deny-warnings --report-unused-disable-directives",

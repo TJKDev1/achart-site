@@ -6,16 +6,17 @@ import mark24 from "./brand/mark-24.svg?raw";
 import mark from "./brand/mark.svg?raw";
 import wordmark from "./brand/wordmark.svg?raw";
 import { Layout } from "./components/Layout.tsx";
+import type { Build } from "./lib/build.ts";
 import { ogImage, tabIcon, touchIcon } from "./lib/brand.ts";
 import { robotsTxt, sitemapXml } from "./lib/site.ts";
-import { pages, type Page } from "./pages.tsx";
+import { builds, pages, type Page } from "./pages.tsx";
 
 export interface Assets {
   styles: string[];
   scripts: string[];
 }
 
-export { pages };
+export { builds, pages };
 
 /** The client entries a page loads: `base` first, then its own. */
 export function scriptsOf(page: Page): string[] {
@@ -34,9 +35,12 @@ export interface SiteFile {
   body: () => string | Uint8Array;
 }
 
-/** The files crawlers, browsers and link previews look for: the head of each page links them. */
-export function siteFiles(): SiteFile[] {
-  const listed = pages.filter((page) => page.noindex !== true).map((page) => page.path);
+/**
+ * The files crawlers, browsers and link previews look for: the head of each page links them. The
+ * sitemap lists the build's own pages.
+ */
+export function siteFiles(build: Build = "site"): SiteFile[] {
+  const listed = builds[build].filter((page) => page.noindex !== true).map((page) => page.path);
   return [
     { path: "/sitemap.xml", body: () => sitemapXml(listed) },
     { path: "/robots.txt", body: () => robotsTxt() },

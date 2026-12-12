@@ -11,6 +11,7 @@ pnpm install
 pnpm dev      # http://localhost:5173
 pnpm check    # types, lint, format, tests, unused code, prose
 pnpm build    # static files in dist/, then link and size checks
+pnpm build:soon   # only the coming-soon page, in dist-soon/
 lefthook install   # once per clone: the git hooks
 ```
 
@@ -38,6 +39,15 @@ origin for canonical URLs, link previews and the sitemap is `siteOrigin` in `src
 image from the page registry and `src/brand` at build time; the PNGs are drawn by
 `src/lib/raster.ts` and encoded by `src/lib/png.ts`. A page path ending in `.html`, such as
 `/404.html`, is written as that file (`pageFile` in `src/lib/site.ts`).
+
+### The coming-soon build
+
+Until the app is out, achart.app serves only the coming-soon page (`src/pages/Soon.tsx`): a chart
+whose candles spell "Coming soon", from the small candle font in `src/lib/lettering.ts`. `pnpm build:soon` writes it to
+dist-soon/ as `index.html` and `404.html`, with the icons, the Open Graph image, `robots.txt` and a
+sitemap of that one page. `src/lib/build.ts` picks the build: `builds` in `src/pages.tsx` lists
+each build's pages, and the Vite config bundles only the client entries the page loads, so no
+other page's code ships. The full site has the page at `/soon/` to preview it.
 
 ### Charts
 

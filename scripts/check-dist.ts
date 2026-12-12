@@ -1,16 +1,18 @@
-// Checks the built site in dist/: every internal link and asset resolves (including absolute URLs
-// on the site's origin, such as the canonical link and the Open Graph image), every `#id` link
-// finds its target, each page has one <h1>, and each page's JavaScript and CSS stay within budget.
+// Checks the built site in dist/, or dist-soon/ with the argument `soon`: every internal link and
+// asset resolves (including absolute URLs on the site's origin, such as the canonical link and the
+// Open Graph image), every `#id` link finds its target, each page has one <h1>, and each page's
+// JavaScript and CSS stay within budget.
 // The engine keeps a size budget for its wasm (scripts/check-wasm-size.sh); this is the site's.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { gzipSync } from "node:zlib";
+import { outDirOf, parseBuild } from "../src/lib/build.ts";
 import { siteOrigin } from "../src/lib/site.ts";
 
 /** Gzipped bytes a page may load, summed over its files. */
 const budget = { js: 60 * 1024, css: 24 * 1024 };
 
-const root = "dist";
+const root = outDirOf(parseBuild(process.argv.slice(2)));
 
 function htmlFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -84,7 +86,7 @@ for (const page of pages) {
 }
 
 if (problems.length > 0) {
-  for (const problem of problems) console.error(`dist: ${problem}`);
+  for (const problem of problems) console.error(`${root}: ${problem}`);
   process.exit(1);
 }
-console.log(`dist: ${pages.length} pages ok`);
+console.log(`${root}: ${pages.length} pages ok`);

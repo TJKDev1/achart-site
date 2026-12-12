@@ -26,9 +26,9 @@ export function Layout({ page, assets }: { page: Page; assets: Assets }) {
         ))}
       </head>
       <body>
-        <Header overlay={page.overlayHeader ?? false} />
+        {page.bare !== true && <Header overlay={page.overlayHeader ?? false} />}
         <main>{page.body()}</main>
-        <Footer />
+        {page.bare !== true && <Footer />}
       </body>
     </html>
   );

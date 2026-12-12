@@ -23,8 +23,11 @@ export interface ChartOptions {
   theme: ResolvedTheme;
   /** Target bar spacing in CSS pixels; sets how many bars fit. */
   barPx?: number;
-  /** Space kept free above the highest bar. */
+  /** Space kept free above the highest bar, and below the lowest. */
   topMin?: number;
+  bottomMin?: number;
+  /** Show this price range instead of fitting the bars shown, so bars appearing don't rescale it. */
+  prices?: { lo: number; hi: number };
   /** Empty bars right of the last one. */
   rightPad?: number;
   /** Where the price axis's edge starts, below a header that overlaps the chart. */
