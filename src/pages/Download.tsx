@@ -1,27 +1,15 @@
 // The download page: a card per platform, the visitor's first (src/client/download.ts moves it),
 // then what every install shares and how to check a file. Every fact comes from src/lib/release.ts.
+// Before the release, the cards list the planned installers without buttons, and the heading's
+// tag says once that nothing is out yet.
 import { DownloadIcon } from "../components/icons.tsx";
-import {
-  archLabel,
-  downloadLabel,
-  downloadUrl,
-  formatSize,
-  installersFor,
-  platformOrder,
-} from "../lib/download.ts";
+import { archLabel, downloadUrl, formatSize, installersFor, platformOrder } from "../lib/download.ts";
 import type { Os } from "../lib/os.ts";
 import { release, type Installer } from "../lib/release.ts";
 
 const source = "https://github.com/TJKDev1/achart-app#building-and-running";
 
 function Get({ installer }: { installer: Installer }) {
-  if (!release.released) {
-    return (
-      <button class="btn btn-get" type="button" disabled>
-        {downloadLabel(release, installer.os)}
-      </button>
-    );
-  }
   return (
     <a class="btn btn-get" href={downloadUrl(release, installer)} download>
       <DownloadIcon />
@@ -47,7 +35,7 @@ function Platform({ os }: { os: Os }) {
                 {release.released && ` · ${formatSize(installer.bytes)}`}
               </small>
             </span>
-            <Get installer={installer} />
+            {release.released && <Get installer={installer} />}
           </div>
         ))}
       </div>
@@ -100,7 +88,11 @@ export function Download() {
       <section class="pane">
         <div class="phead">
           <h1>Download</h1>
-          <p>Free for Windows, macOS and Linux.</p>
+          <p>
+            {release.released
+              ? "Free for Windows, macOS and Linux."
+              : "Planned for Windows, macOS and Linux."}
+          </p>
           <span class="tag num">
             {release.released ? `v${release.version} · ${release.date}` : "Not released yet"}
           </span>

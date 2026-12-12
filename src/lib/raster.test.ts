@@ -44,6 +44,7 @@ describe("polygons", () => {
   it("starts at the origin", () => {
     expect(polygons("H2V3")).toEqual([
       [
+        [0, 0],
         [2, 0],
         [2, 3],
       ],
@@ -51,7 +52,7 @@ describe("polygons", () => {
   });
 
   it("splits subpaths", () => {
-    expect(polygons("M0,0H1ZM2,2V3")).toEqual([
+    expect(polygons("M0,0H1M2,2V3")).toEqual([
       [
         [0, 0],
         [1, 0],
@@ -75,13 +76,32 @@ describe("polygons", () => {
 });
 
 describe("polygons, continued", () => {
-  it("goes back to the start after Z", () => {
-    expect(polygons("M1,1H3V3ZV2")).toEqual([
+  it("starts a new subpath at the start after Z", () => {
+    expect(polygons("M1,1H3V3ZV2H5ZH0")).toEqual([
       [
         [1, 1],
         [3, 1],
         [3, 3],
+      ],
+      [
+        [1, 1],
         [1, 2],
+        [5, 2],
+      ],
+      [
+        [1, 1],
+        [0, 1],
+      ],
+    ]);
+    expect(polygons("M1,1H2ZZM4,4ZV5")).toEqual([
+      [
+        [1, 1],
+        [2, 1],
+      ],
+      [[4, 4]],
+      [
+        [4, 4],
+        [4, 5],
       ],
     ]);
   });

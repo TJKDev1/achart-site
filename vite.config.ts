@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { extname, join } from "node:path";
 import { defineConfig, type Plugin, type ViteDevServer } from "vite";
@@ -94,10 +94,16 @@ function pagesInPreview(): Plugin {
           res.end();
           return;
         }
-        if (!hasIndex && !existsSync(join(outDir, url.pathname))) {
+        const target = join(outDir, url.pathname);
+        if (!hasIndex && !(existsSync(target) && statSync(target).isFile())) {
+          const notFound = join(outDir, "404.html");
           res.statusCode = 404;
-          res.setHeader("content-type", "text/html; charset=utf-8");
-          res.end(readFileSync(join(outDir, "404.html")));
+          if (existsSync(notFound)) {
+            res.setHeader("content-type", "text/html; charset=utf-8");
+            res.end(readFileSync(notFound));
+          } else {
+            res.end();
+          }
           return;
         }
         next();

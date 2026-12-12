@@ -64,6 +64,40 @@ function arcCommand(from: Point, num: () => number): Point[] {
   return arc(from, [num(), num()], radii, large, sweep);
 }
 
+/** Collects subpaths as polygons, the way SVG's M, L and Z build them. */
+class Subpaths {
+  readonly shapes: Point[][] = [];
+  pen: Point = [0, 0];
+  private shape: Point[] = [];
+  /** Where the current subpath started: Z goes back there. */
+  private start: Point = this.pen;
+
+  moveTo(point: Point): void {
+    this.end();
+    this.shape = [point];
+    this.pen = point;
+    this.start = point;
+  }
+
+  /** After Z without M, the next line starts a new subpath at the pen, as in SVG. */
+  lineTo(point: Point): void {
+    if (this.shape.length === 0) this.moveTo(this.pen);
+    this.shape.push(point);
+    this.pen = point;
+  }
+
+  closePath(): void {
+    this.end();
+    this.pen = this.start;
+  }
+
+  /** Ends the current subpath, if it has a point. */
+  end(): void {
+    if (this.shape.length > 0) this.shapes.push(this.shape);
+    this.shape = [];
+  }
+}
+
 /** Path data as closed polygons, one per subpath. */
 export function polygons(d: string): Point[][] {
   const tokens = d.match(/[A-Za-z]|-?(?:\d+\.?\d*|\.\d+)/gu) ?? [];
@@ -74,42 +108,34 @@ export function polygons(d: string): Point[][] {
     if (Number.isNaN(value)) throw new TypeError(`path data: expected a number in ${d}`);
     return value;
   };
-  const shapes: Point[][] = [];
-  let shape: Point[] = [];
-  let pen: Point = [0, 0];
-  const lineTo = (point: Point) => {
-    shape.push(point);
-    pen = point;
-  };
+  const path = new Subpaths();
   while (at < tokens.length) {
     const command = String(tokens[at++]);
     switch (command) {
       case "M":
-        if (shape.length > 0) shapes.push(shape);
-        shape = [];
-        lineTo([num(), num()]);
+        path.moveTo([num(), num()]);
         break;
       case "L":
-        lineTo([num(), num()]);
+        path.lineTo([num(), num()]);
         break;
       case "H":
-        lineTo([num(), pen[1]]);
+        path.lineTo([num(), path.pen[1]]);
         break;
       case "V":
-        lineTo([pen[0], num()]);
+        path.lineTo([path.pen[0], num()]);
         break;
       case "A":
-        for (const point of arcCommand(pen, num)) lineTo(point);
+        for (const point of arcCommand(path.pen, num)) path.lineTo(point);
         break;
       case "Z":
-        pen = shape[0] ?? pen;
+        path.closePath();
         break;
       default:
         throw new Error(`path data: ${command} isn't supported`);
     }
   }
-  if (shape.length > 0) shapes.push(shape);
-  return shapes;
+  path.end();
+  return path.shapes;
 }
 
 /** Sub-rows per pixel row; each pixel's coverage across a row is exact. */

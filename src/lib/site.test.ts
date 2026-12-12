@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { release } from "./release.ts";
 import { absoluteUrl, pageFile, robotsTxt, siteOrigin, sitemapXml } from "./site.ts";
 
 describe("pageFile", () => {
@@ -29,6 +30,11 @@ describe("pageFile", () => {
 });
 
 describe("crawlers", () => {
+  it("get a real origin once the app is out", () => {
+    // The placeholder is a .example address; launch sets both.
+    expect([release.released, siteOrigin.endsWith(".example")]).not.toEqual([true, true]);
+  });
+
   it("get absolute URLs on the site's origin", () => {
     expect(siteOrigin).toMatch(/^https:\/\/[^/]+$/u);
     expect(absoluteUrl("/download/")).toBe(`${siteOrigin}/download/`);

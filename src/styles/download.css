@@ -55,14 +55,6 @@
 .plat:first-child .btn-get:hover {
   background: var(--accent-hover);
 }
-.btn-get:disabled,
-.plat:first-child .btn-get:disabled {
-  background: none;
-  border: 1px dashed var(--control-border);
-  color: var(--text-muted);
-  font-weight: 500;
-  cursor: default;
-}
 .req {
   padding: 12px 16px 14px;
   border-top: 1px solid var(--divider);
