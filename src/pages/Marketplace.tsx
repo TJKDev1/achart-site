@@ -1,8 +1,77 @@
-// A placeholder until the page is built.
+// The marketplace index: every sample listing as a card. Without a script it's a plain list;
+// src/client/marketplace.ts shows the filters and draws the previews.
+import { browse, defaultFilter } from "../lib/marketplace/browse.ts";
+import { catalogue } from "../lib/marketplace/catalogue.ts";
+import { kinds } from "../lib/marketplace/types.ts";
+import { kindName } from "../lib/marketplace/item.ts";
+import { Card } from "./marketplace/Card.tsx";
+
+function Filters() {
+  return (
+    <div class="mbar" data-filters hidden>
+      <fieldset class="kinds">
+        <legend class="sr">Kind</legend>
+        <button type="button" class="chip" data-kind="all" aria-pressed="true">
+          All <span data-count="all" />
+        </button>
+        {kinds.map((kind) => (
+          <button key={kind} type="button" class="chip" data-kind={kind} aria-pressed="false">
+            {kindName(kind, true)} <span data-count={kind} />
+          </button>
+        ))}
+      </fieldset>
+      <fieldset class="seg">
+        <legend class="sr">Runs</legend>
+        {(["all", "data", "code"] as const).map((runs) => (
+          <button key={runs} type="button" data-runs={runs} aria-pressed={runs === "all" ? "true" : "false"}>
+            {runs === "all" ? "All" : runs === "data" ? "Data" : "Code"}
+          </button>
+        ))}
+      </fieldset>
+      <label class="search">
+        <span class="sr">Search</span>
+        <input type="search" placeholder="Search" data-search autocomplete="off" />
+      </label>
+      <fieldset class="seg">
+        <legend class="sr">Order</legend>
+        <button type="button" data-order="name" aria-pressed="true">
+          A–Z
+        </button>
+        <button type="button" data-order="newest" aria-pressed="false">
+          Newest
+        </button>
+      </fieldset>
+    </div>
+  );
+}
+
 export function Marketplace() {
   return (
-    <section class="pane">
-      <h1>Marketplace</h1>
-    </section>
+    <div class="wrap">
+      <section class="pane mkt" data-market>
+        <div class="phead">
+          <h1>Marketplace</h1>
+          <p>Sample listings. Not open yet.</p>
+          <span class="tag preview">Preview</span>
+        </div>
+        <Filters />
+        <ul class="mcards" data-cards>
+          {browse(catalogue, defaultFilter).map((item) => (
+            <Card key={item.id} item={item} />
+          ))}
+        </ul>
+        <p class="mnone" data-empty hidden>
+          Nothing matches.{" "}
+          <button type="button" class="link" data-clear>
+            Clear filters
+          </button>
+        </p>
+        <p class="mfoot">
+          <span>Data items never run code</span>
+          <span>Code is signed</span>
+          <span>Nobody pays for a place</span>
+        </p>
+      </section>
+    </div>
   );
 }

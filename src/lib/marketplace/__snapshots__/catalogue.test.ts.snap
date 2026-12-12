@@ -1,0 +1,1262 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the listings as published > matches these permission histories 1`] = `
+[
+  [
+    "ema-cross",
+    [],
+    [
+      [
+        "1.2.0",
+        [],
+        [],
+      ],
+      [
+        "1.0.0",
+        [],
+        [],
+      ],
+    ],
+  ],
+  [
+    "cross-alerts",
+    [
+      "notify",
+    ],
+    [
+      [
+        "1.1.1",
+        [],
+        [],
+      ],
+      [
+        "1.1.0",
+        [
+          "+notify",
+        ],
+        [],
+      ],
+      [
+        "1.0.0",
+        [],
+        [],
+      ],
+    ],
+  ],
+  [
+    "ma-cross-strategy",
+    [
+      "orders: paper",
+    ],
+    [
+      [
+        "1.0.0",
+        [],
+        [],
+      ],
+      [
+        "0.2.0",
+        [
+          "+orders: paper",
+        ],
+        [],
+      ],
+      [
+        "0.1.0",
+        [],
+        [],
+      ],
+    ],
+  ],
+  [
+    "fib-levels",
+    [],
+    [
+      [
+        "0.6.2",
+        [],
+        [],
+      ],
+      [
+        "0.5.0",
+        [],
+        [],
+      ],
+    ],
+  ],
+  [
+    "zones-and-notes",
+    [
+      "storage",
+    ],
+    [
+      [
+        "1.2.0",
+        [
+          "+storage",
+        ],
+        [],
+      ],
+      [
+        "1.0.0",
+        [],
+        [],
+      ],
+    ],
+  ],
+  [
+    "csv-import",
+    [
+      "files: pick",
+      "storage",
+    ],
+    [
+      [
+        "2.0.1",
+        [
+          "+storage",
+        ],
+        [],
+      ],
+      [
+        "1.0.0",
+        [
+          "+files: pick",
+        ],
+        [],
+      ],
+    ],
+  ],
+  [
+    "trade-journal",
+    [
+      "storage",
+      "clipboard",
+    ],
+    [
+      [
+        "1.1.0",
+        [
+          "+clipboard",
+        ],
+        [],
+      ],
+      [
+        "1.0.0",
+        [
+          "+storage",
+        ],
+        [],
+      ],
+    ],
+  ],
+  [
+    "webhook-alerts",
+    [
+      "user-hosts",
+      "storage",
+      "notify",
+      "bus: subscribe alert",
+    ],
+    [
+      [
+        "1.3.0",
+        [],
+        [],
+      ],
+      [
+        "1.2.0",
+        [
+          "+notify",
+        ],
+        [],
+      ],
+      [
+        "1.1.0",
+        [],
+        [],
+      ],
+      [
+        "1.0.0",
+        [
+          "+user-hosts",
+          "+storage",
+          "+bus: subscribe alert",
+        ],
+        [],
+      ],
+    ],
+  ],
+  [
+    "signal-relay",
+    [
+      "net: relay.example.net",
+      "secrets: relay-token",
+      "bus: subscribe alert",
+    ],
+    [
+      [
+        "0.4.0",
+        [
+          "+secrets: relay-token",
+        ],
+        [],
+      ],
+      [
+        "0.3.0",
+        [
+          "+net: relay.example.net",
+          "+bus: subscribe alert",
+        ],
+        [],
+      ],
+    ],
+  ],
+  [
+    "position-sizer",
+    [
+      "orders: live",
+      "storage",
+    ],
+    [
+      [
+        "1.0.4",
+        [],
+        [],
+      ],
+      [
+        "1.0.0",
+        [
+          "+orders: live",
+        ],
+        [
+          "-orders: paper",
+        ],
+      ],
+      [
+        "0.9.0",
+        [],
+        [],
+      ],
+      [
+        "0.8.0",
+        [
+          "+orders: paper",
+          "+storage",
+        ],
+        [],
+      ],
+    ],
+  ],
+]
+`;
+
+exports[`the listings as published > matches this listing 1`] = `
+[
+  {
+    "author": "mira",
+    "base": "graphite",
+    "colours": {
+      "dark": {
+        "axis-text": "#8FA1A7",
+        "bg": "#10181C",
+        "divider": "#24343B",
+        "down": "#F07C7C",
+        "grid": "#18252B",
+        "series-1": "#E8C065",
+        "series-2": "#7FB8D8",
+        "surface": "#16232A",
+        "text": "#E3EAEC",
+        "text-muted": "#A3B4B9",
+        "up": "#5CCB8A",
+        "volume-down": "#F07C7C40",
+        "volume-up": "#5CCB8A40",
+      },
+      "light": {
+        "axis-text": "#54646B",
+        "bg": "#F2F6F7",
+        "divider": "#D3DCDF",
+        "down": "#B3343A",
+        "grid": "#E1E8EA",
+        "series-1": "#8A6510",
+        "series-2": "#1F5F86",
+        "surface": "#E8EEF0",
+        "text": "#13202A",
+        "text-muted": "#46555C",
+        "up": "#1D6E45",
+        "volume-down": "#B3343A40",
+        "volume-up": "#1D6E4540",
+      },
+    },
+    "id": "harbor",
+    "kind": "theme",
+    "licence": "CC-BY-4.0",
+    "name": "Harbor",
+    "price": "free",
+    "releases": [
+      {
+        "date": "2026-08-14",
+        "version": "1.0.0",
+      },
+      {
+        "date": "2026-10-02",
+        "version": "2.0.0",
+      },
+      {
+        "date": "2026-12-01",
+        "version": "2.1.0",
+      },
+    ],
+    "summary": "Cool greys with a sea-blue tint.",
+  },
+  {
+    "author": "o.lindqvist",
+    "base": "paper",
+    "colours": {
+      "dark": {
+        "axis-text": "#A39C90",
+        "bg": "#1A1917",
+        "divider": "#34322E",
+        "down": "#E48A7E",
+        "grid": "#24231F",
+        "series-1": "#8DB4D9",
+        "series-2": "#D9B26A",
+        "surface": "#22211E",
+        "text": "#EDE8DF",
+        "text-muted": "#B5AEA2",
+        "up": "#7DBA8A",
+        "volume-down": "#E48A7E40",
+        "volume-up": "#7DBA8A40",
+      },
+      "light": {
+        "axis-text": "#625D55",
+        "bg": "#F6F3EE",
+        "divider": "#D6D0C5",
+        "down": "#A3302A",
+        "grid": "#E6E1D8",
+        "series-1": "#2B5A86",
+        "series-2": "#8A5A12",
+        "surface": "#ECE7DF",
+        "text": "#1B1A18",
+        "text-muted": "#55514A",
+        "up": "#2A6B3F",
+        "volume-down": "#A3302A40",
+        "volume-up": "#2A6B3F40",
+      },
+    },
+    "id": "newsprint",
+    "kind": "theme",
+    "licence": "CC-BY-4.0",
+    "name": "Newsprint",
+    "price": "free",
+    "releases": [
+      {
+        "date": "2026-07-21",
+        "version": "1.0.0",
+      },
+      {
+        "date": "2026-11-30",
+        "version": "1.4.2",
+      },
+    ],
+    "summary": "Ink on warm paper.",
+  },
+  {
+    "author": "kofi.a",
+    "base": "graphite",
+    "colours": {
+      "dark": {
+        "axis-text": "#A39784",
+        "bg": "#17130F",
+        "divider": "#332A22",
+        "down": "#E58A5C",
+        "grid": "#221C17",
+        "series-1": "#E0B860",
+        "series-2": "#8FB3C9",
+        "surface": "#1F1A15",
+        "text": "#EADFCF",
+        "text-muted": "#B8AB97",
+        "up": "#9CC77E",
+        "volume-down": "#E58A5C40",
+        "volume-up": "#9CC77E40",
+      },
+      "light": {
+        "axis-text": "#66594A",
+        "bg": "#F7F1E8",
+        "divider": "#DDD2C2",
+        "down": "#A8431C",
+        "grid": "#EAE1D3",
+        "series-1": "#7A5A0E",
+        "series-2": "#2F5F7A",
+        "surface": "#EFE7DB",
+        "text": "#241D15",
+        "text-muted": "#5A4E40",
+        "up": "#3F6B22",
+        "volume-down": "#A8431C40",
+        "volume-up": "#3F6B2240",
+      },
+    },
+    "id": "night-shift",
+    "kind": "theme",
+    "licence": "MIT",
+    "name": "Night shift",
+    "price": "free",
+    "releases": [
+      {
+        "date": "2026-12-06",
+        "version": "0.9.0",
+      },
+    ],
+    "summary": "Warm and dim for late sessions.",
+  },
+  {
+    "author": "p.sato",
+    "base": "slate",
+    "colours": {
+      "dark": {
+        "axis-text": "#90979A",
+        "bg": "#1B1D1E",
+        "divider": "#323638",
+        "down": "#DB8C8C",
+        "grid": "#232628",
+        "series-1": "#7FAFD8",
+        "series-2": "#D8C27F",
+        "surface": "#212425",
+        "text": "#D4D8DA",
+        "text-muted": "#A2A8AB",
+        "up": "#67B892",
+        "volume-down": "#DB8C8C38",
+        "volume-up": "#67B89238",
+      },
+      "light": {
+        "axis-text": "#565E62",
+        "bg": "#EEF0F1",
+        "divider": "#CED3D5",
+        "down": "#A23B3B",
+        "grid": "#DDE1E3",
+        "series-1": "#2D5E8A",
+        "series-2": "#7D6418",
+        "surface": "#E4E7E8",
+        "text": "#222628",
+        "text-muted": "#4B5255",
+        "up": "#2C6B4D",
+        "volume-down": "#A23B3B38",
+        "volume-up": "#2C6B4D38",
+      },
+    },
+    "id": "low-glare",
+    "kind": "theme",
+    "licence": "MIT",
+    "name": "Low glare",
+    "price": "free",
+    "releases": [
+      {
+        "date": "2026-09-03",
+        "version": "1.0.0",
+      },
+      {
+        "date": "2026-10-28",
+        "version": "1.0.3",
+      },
+    ],
+    "summary": "Soft contrast, muted market colours.",
+  },
+  {
+    "author": "mira",
+    "draws": {
+      "bb": true,
+      "volume": true,
+    },
+    "id": "bands-20-2",
+    "kind": "preset",
+    "licence": "CC0-1.0",
+    "name": "Bands 20 · 2",
+    "price": "free",
+    "releases": [
+      {
+        "date": "2026-10-19",
+        "version": "1.1.0",
+      },
+    ],
+    "settings": [
+      [
+        "Length",
+        "20",
+      ],
+      [
+        "Width",
+        "2",
+      ],
+      [
+        "Source",
+        "close",
+      ],
+    ],
+    "study": "ind.bb",
+    "summary": "Bollinger bands, thin lines.",
+  },
+  {
+    "author": "h.tanaka",
+    "draws": {
+      "ichimoku": true,
+    },
+    "id": "cloud-9-26-52",
+    "kind": "preset",
+    "licence": "CC0-1.0",
+    "name": "Cloud 9/26/52",
+    "price": "free",
+    "releases": [
+      {
+        "date": "2026-09-12",
+        "version": "1.0.0",
+      },
+      {
+        "date": "2026-11-17",
+        "version": "2.0.0",
+      },
+    ],
+    "settings": [
+      [
+        "Conversion",
+        "9",
+      ],
+      [
+        "Base",
+        "26",
+      ],
+      [
+        "Span B",
+        "52",
+      ],
+    ],
+    "study": "ind.ichimoku",
+    "summary": "Ichimoku with the classic periods.",
+  },
+  {
+    "author": "deniz",
+    "draws": {
+      "pane": "rsi",
+      "volume": true,
+    },
+    "id": "rsi-14-70-30",
+    "kind": "preset",
+    "licence": "CC0-1.0",
+    "name": "RSI 14 · 70/30",
+    "price": "free",
+    "releases": [
+      {
+        "date": "2026-11-05",
+        "version": "1.0.0",
+      },
+    ],
+    "settings": [
+      [
+        "Length",
+        "14",
+      ],
+      [
+        "Upper",
+        "70",
+      ],
+      [
+        "Lower",
+        "30",
+      ],
+    ],
+    "study": "ind.rsi",
+    "summary": "RSI in a pane with its bands.",
+  },
+  {
+    "author": "r.okafor",
+    "draws": {
+      "pane": "macd",
+      "volume": true,
+    },
+    "id": "macd-12-26-9",
+    "kind": "preset",
+    "licence": "CC0-1.0",
+    "name": "MACD 12/26/9",
+    "price": "free",
+    "releases": [
+      {
+        "date": "2026-08-30",
+        "version": "1.2.0",
+      },
+    ],
+    "settings": [
+      [
+        "Fast",
+        "12",
+      ],
+      [
+        "Slow",
+        "26",
+      ],
+      [
+        "Signal",
+        "9",
+      ],
+    ],
+    "study": "ind.macd",
+    "summary": "MACD with a histogram.",
+  },
+  {
+    "author": "lena.v",
+    "cells": [
+      [
+        "a",
+        "15m",
+      ],
+      [
+        "b",
+        "1h",
+      ],
+      [
+        "c",
+        "4h",
+      ],
+      [
+        "d",
+        "1d",
+      ],
+    ],
+    "id": "two-by-two",
+    "kind": "layout",
+    "licence": "CC0-1.0",
+    "name": "Two by two",
+    "price": "free",
+    "releases": [
+      {
+        "date": "2026-07-02",
+        "version": "1.0.0",
+      },
+    ],
+    "rows": [
+      "a b",
+      "c d",
+    ],
+    "summary": "Four charts, one per timeframe.",
+  },
+  {
+    "author": "j.mbeki",
+    "cells": [
+      [
+        "c",
+        "Chart",
+      ],
+      [
+        "b",
+        "Order book",
+      ],
+      [
+        "t",
+        "Trades",
+      ],
+    ],
+    "id": "tape-reader",
+    "kind": "layout",
+    "licence": "CC0-1.0",
+    "name": "Tape reader",
+    "price": "free",
+    "releases": [
+      {
+        "date": "2026-09-25",
+        "version": "1.0.0",
+      },
+      {
+        "date": "2026-11-29",
+        "version": "1.3.1",
+      },
+    ],
+    "rows": [
+      "c c b",
+      "c c t",
+    ],
+    "summary": "A chart beside the order book and trades.",
+  },
+  {
+    "author": "s.ruiz",
+    "cells": [
+      [
+        "a",
+        "1d",
+      ],
+      [
+        "b",
+        "4h",
+      ],
+      [
+        "c",
+        "1h",
+      ],
+    ],
+    "id": "three-timeframes",
+    "kind": "layout",
+    "licence": "CC0-1.0",
+    "name": "Three timeframes",
+    "price": "free",
+    "releases": [
+      {
+        "date": "2026-12-08",
+        "version": "0.4.0",
+      },
+    ],
+    "rows": [
+      "a a",
+      "b c",
+    ],
+    "summary": "The daily on top, two below.",
+  },
+  {
+    "author": "ortiz",
+    "draws": {
+      "ma": true,
+      "volume": true,
+    },
+    "id": "trend-kit",
+    "kind": "study-set",
+    "licence": "CC0-1.0",
+    "name": "Trend kit",
+    "price": "free",
+    "releases": [
+      {
+        "date": "2026-08-08",
+        "version": "1.0.0",
+      },
+    ],
+    "studies": [
+      "EMA 20",
+      "EMA 50",
+      "Volume",
+    ],
+    "summary": "Two moving averages and volume.",
+  },
+  {
+    "author": "r.okafor",
+    "draws": {
+      "avwap": true,
+      "volume": true,
+      "volumeProfile": true,
+    },
+    "id": "session-vwap",
+    "kind": "study-set",
+    "licence": "CC0-1.0",
+    "name": "Session VWAP",
+    "price": "free",
+    "releases": [
+      {
+        "date": "2026-10-10",
+        "version": "1.0.0",
+      },
+      {
+        "date": "2026-12-03",
+        "version": "1.2.0",
+      },
+    ],
+    "studies": [
+      "Anchored VWAP",
+      "Volume profile",
+      "Volume",
+    ],
+    "summary": "Anchored VWAP with a volume profile.",
+  },
+  {
+    "author": "h.tanaka",
+    "draws": {
+      "ma": true,
+      "pane": "adx",
+    },
+    "id": "momentum-stack",
+    "kind": "study-set",
+    "licence": "CC0-1.0",
+    "name": "Momentum stack",
+    "price": "free",
+    "releases": [
+      {
+        "date": "2026-11-21",
+        "version": "1.0.0",
+      },
+    ],
+    "studies": [
+      "EMA 20",
+      "EMA 50",
+      "ADX 14",
+    ],
+    "summary": "Averages on the chart, ADX below.",
+  },
+  {
+    "author": "deniz",
+    "code": "<k>indicator</k> <s>"EMA cross"</s> <k>on chart</k>
+
+<k>let</k> f = ema(close, <n>9</n>)
+<k>let</k> s = ema(close, <n>21</n>)
+
+<k>when</k> crossover(f, s) {
+    label(<s>"Up"</s>, price: low, color: up)
+}",
+    "draws": {
+      "emaCross": true,
+    },
+    "id": "ema-cross",
+    "kind": "script",
+    "licence": "MIT",
+    "name": "EMA cross",
+    "price": "free",
+    "releases": [
+      {
+        "date": "2026-08-19",
+        "permissions": [],
+        "version": "1.0.0",
+      },
+      {
+        "date": "2026-11-11",
+        "permissions": [],
+        "version": "1.2.0",
+      },
+    ],
+    "role": "indicator",
+    "summary": "Labels each cross of EMA 9 and 21.",
+  },
+  {
+    "author": "kofi.a",
+    "code": "<k>indicator</k> <s>"Cross alerts"</s> <k>on chart</k>
+
+<k>let</k> f = ema(close, <n>9</n>)
+<k>let</k> s = ema(close, <n>21</n>)
+
+<k>when</k> crossover(f, s) {
+    notify(<s>"EMA 9 crossed above 21"</s>)
+}",
+    "draws": {
+      "emaCross": true,
+    },
+    "id": "cross-alerts",
+    "kind": "script",
+    "licence": "MIT",
+    "name": "Cross alerts",
+    "price": "free",
+    "releases": [
+      {
+        "date": "2026-09-30",
+        "permissions": [],
+        "version": "1.0.0",
+      },
+      {
+        "date": "2026-11-02",
+        "permissions": [
+          {
+            "kind": "notify",
+          },
+        ],
+        "version": "1.1.0",
+      },
+      {
+        "date": "2026-11-24",
+        "permissions": [
+          {
+            "kind": "notify",
+          },
+        ],
+        "version": "1.1.1",
+      },
+    ],
+    "role": "indicator",
+    "summary": "Notifies you when the averages cross.",
+  },
+  {
+    "author": "h.tanaka",
+    "code": "<k>strategy</k> <s>"MA cross"</s> <k>on chart</k>
+
+<k>let</k> f = ema(close, <n>9</n>)
+<k>let</k> s = ema(close, <n>21</n>)
+
+<k>when</k> crossover(f, s) {
+    enter(long, size: <n>25</n>%)
+}",
+    "draws": {
+      "emaCross": true,
+      "orders": true,
+    },
+    "id": "ma-cross-strategy",
+    "kind": "script",
+    "licence": "MIT",
+    "name": "MA cross strategy",
+    "price": "free",
+    "releases": [
+      {
+        "date": "2026-10-04",
+        "permissions": [],
+        "version": "0.1.0",
+      },
+      {
+        "date": "2026-10-21",
+        "permissions": [
+          {
+            "kind": "orders",
+            "live": false,
+          },
+        ],
+        "version": "0.2.0",
+      },
+      {
+        "date": "2026-12-02",
+        "permissions": [
+          {
+            "kind": "orders",
+            "live": false,
+          },
+        ],
+        "version": "1.0.0",
+      },
+    ],
+    "role": "strategy",
+    "summary": "Trades the cross on paper.",
+  },
+  {
+    "author": "j.mbeki",
+    "draws": {
+      "fib": true,
+      "trend": true,
+    },
+    "id": "fib-levels",
+    "kind": "plugin",
+    "licence": "Apache-2.0",
+    "name": "Fib levels",
+    "plugin": "community.fib-levels",
+    "price": "free",
+    "releases": [
+      {
+        "date": "2026-09-08",
+        "permissions": [],
+        "version": "0.5.0",
+      },
+      {
+        "date": "2026-11-14",
+        "permissions": [],
+        "version": "0.6.2",
+      },
+    ],
+    "role": "drawing",
+    "summary": "Retracements with a trend line.",
+  },
+  {
+    "author": "lena.v",
+    "draws": {
+      "note": true,
+      "zone": true,
+    },
+    "id": "zones-and-notes",
+    "kind": "plugin",
+    "licence": "MIT",
+    "name": "Zones and notes",
+    "plugin": "community.zones",
+    "price": "free",
+    "releases": [
+      {
+        "date": "2026-08-25",
+        "permissions": [],
+        "version": "1.0.0",
+      },
+      {
+        "date": "2026-10-30",
+        "permissions": [
+          {
+            "kind": "storage",
+          },
+        ],
+        "version": "1.2.0",
+      },
+    ],
+    "role": "drawing",
+    "summary": "Mark a zone, pin a note to it.",
+  },
+  {
+    "author": "p.sato",
+    "id": "csv-import",
+    "kind": "plugin",
+    "licence": "MIT",
+    "name": "CSV import",
+    "plugin": "community.csv-source",
+    "price": "free",
+    "releases": [
+      {
+        "date": "2026-07-15",
+        "permissions": [
+          {
+            "kind": "files",
+          },
+        ],
+        "version": "1.0.0",
+      },
+      {
+        "date": "2026-11-20",
+        "permissions": [
+          {
+            "kind": "files",
+          },
+          {
+            "kind": "storage",
+          },
+        ],
+        "version": "2.0.1",
+      },
+    ],
+    "role": "source",
+    "summary": "Charts candles from your own files.",
+  },
+  {
+    "author": "kofi.a",
+    "id": "trade-journal",
+    "kind": "plugin",
+    "licence": "GPL-3.0",
+    "name": "Trade journal",
+    "plugin": "community.journal",
+    "price": "free",
+    "releases": [
+      {
+        "date": "2026-09-18",
+        "permissions": [
+          {
+            "kind": "storage",
+          },
+        ],
+        "version": "1.0.0",
+      },
+      {
+        "date": "2026-11-26",
+        "permissions": [
+          {
+            "kind": "storage",
+          },
+          {
+            "kind": "clipboard",
+          },
+        ],
+        "version": "1.1.0",
+      },
+    ],
+    "role": "panel",
+    "summary": "Notes on each trade, kept locally.",
+  },
+  {
+    "author": "mira",
+    "id": "webhook-alerts",
+    "kind": "plugin",
+    "licence": "MIT",
+    "name": "Webhook alerts",
+    "plugin": "community.webhook-alerts",
+    "price": "free",
+    "releases": [
+      {
+        "date": "2026-10-14",
+        "permissions": [
+          {
+            "kind": "user-hosts",
+          },
+          {
+            "kind": "storage",
+          },
+          {
+            "kind": "bus",
+            "publish": [],
+            "subscribe": [
+              "alert",
+            ],
+          },
+        ],
+        "version": "1.0.0",
+      },
+      {
+        "date": "2026-11-02",
+        "permissions": [
+          {
+            "kind": "user-hosts",
+          },
+          {
+            "kind": "storage",
+          },
+          {
+            "kind": "bus",
+            "publish": [],
+            "subscribe": [
+              "alert",
+            ],
+          },
+        ],
+        "version": "1.1.0",
+      },
+      {
+        "date": "2026-11-20",
+        "permissions": [
+          {
+            "kind": "user-hosts",
+          },
+          {
+            "kind": "storage",
+          },
+          {
+            "kind": "notify",
+          },
+          {
+            "kind": "bus",
+            "publish": [],
+            "subscribe": [
+              "alert",
+            ],
+          },
+        ],
+        "version": "1.2.0",
+      },
+      {
+        "date": "2026-12-08",
+        "permissions": [
+          {
+            "kind": "user-hosts",
+          },
+          {
+            "kind": "storage",
+          },
+          {
+            "kind": "notify",
+          },
+          {
+            "kind": "bus",
+            "publish": [],
+            "subscribe": [
+              "alert",
+            ],
+          },
+        ],
+        "version": "1.3.0",
+      },
+    ],
+    "role": "sink",
+    "summary": "Sends fired alerts to your webhooks.",
+  },
+  {
+    "author": "o.lindqvist",
+    "id": "signal-relay",
+    "kind": "plugin",
+    "licence": "MPL-2.0",
+    "name": "Signal relay",
+    "plugin": "community.signal-relay",
+    "price": "free",
+    "releases": [
+      {
+        "date": "2026-10-26",
+        "permissions": [
+          {
+            "hosts": [
+              "relay.example.net",
+            ],
+            "kind": "net",
+          },
+          {
+            "kind": "bus",
+            "publish": [],
+            "subscribe": [
+              "alert",
+            ],
+          },
+        ],
+        "version": "0.3.0",
+      },
+      {
+        "date": "2026-11-28",
+        "permissions": [
+          {
+            "hosts": [
+              "relay.example.net",
+            ],
+            "kind": "net",
+          },
+          {
+            "kind": "secrets",
+            "names": [
+              "relay-token",
+            ],
+          },
+          {
+            "kind": "bus",
+            "publish": [],
+            "subscribe": [
+              "alert",
+            ],
+          },
+        ],
+        "version": "0.4.0",
+      },
+    ],
+    "role": "sink",
+    "summary": "Forwards alerts to a chat relay.",
+  },
+  {
+    "author": "s.ruiz",
+    "draws": {
+      "orders": true,
+    },
+    "id": "position-sizer",
+    "kind": "plugin",
+    "licence": "MIT",
+    "name": "Position sizer",
+    "plugin": "community.position-sizer",
+    "price": "free",
+    "releases": [
+      {
+        "date": "2026-09-10",
+        "permissions": [
+          {
+            "kind": "orders",
+            "live": false,
+          },
+          {
+            "kind": "storage",
+          },
+        ],
+        "version": "0.8.0",
+      },
+      {
+        "date": "2026-10-16",
+        "permissions": [
+          {
+            "kind": "orders",
+            "live": false,
+          },
+          {
+            "kind": "storage",
+          },
+        ],
+        "version": "0.9.0",
+      },
+      {
+        "date": "2026-11-25",
+        "permissions": [
+          {
+            "kind": "orders",
+            "live": true,
+          },
+          {
+            "kind": "storage",
+          },
+        ],
+        "version": "1.0.0",
+      },
+      {
+        "date": "2026-12-05",
+        "permissions": [
+          {
+            "kind": "orders",
+            "live": true,
+          },
+          {
+            "kind": "storage",
+          },
+        ],
+        "version": "1.0.4",
+      },
+    ],
+    "role": "panel",
+    "summary": "Sizes orders from your stop and risk.",
+  },
+]
+`;

@@ -7,6 +7,7 @@ import { Home } from "./pages/Home.tsx";
 import { Marketplace } from "./pages/Marketplace.tsx";
 import { Neutrality } from "./pages/Neutrality.tsx";
 import { NotFound } from "./pages/NotFound.tsx";
+import { itemPages } from "./pages/marketplace/Item.tsx";
 
 export interface Page {
   path: string;
@@ -45,8 +46,10 @@ export const pages: Page[] = [
     path: "/marketplace/",
     title: "Marketplace",
     description: "Themes, presets, layouts, scripts and plugins for AChart.",
+    scripts: ["src/client/marketplace.ts"],
     body: Marketplace,
   },
+  ...itemPages,
   { path: "/docs/", title: "Docs", description: "Using AChart and building for it.", body: Docs },
   {
     path: "/neutrality/",
