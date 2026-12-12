@@ -160,12 +160,22 @@ describe("resolveTheme with a look", () => {
   });
 });
 
+describe("css without a script", () => {
+  it("follows the system's light setting without a mode set", () => {
+    const sheet = themeStylesheet();
+    const light = themeDeclarations(resolveTheme("achart", "light"), "light");
+    expect(sheet.endsWith(`\n@media (prefers-color-scheme:light){:root:not([data-mode]){${light}}}\n`)).toBe(
+      true,
+    );
+  });
+});
+
 describe("css", () => {
   const sheet = themeStylesheet();
 
   it("writes one block per theme and mode", () => {
     const blocks = sheet.split("\n");
-    expect(blocks).toHaveLength(13);
+    expect(blocks).toHaveLength(14);
     expect(blocks.at(-1)).toBe("");
     expect(blocks[2]).toMatch(
       /^:root\[data-theme="graphite"\]\[data-mode="dark"\]\{color-scheme:dark;--bg:#121212;/u,

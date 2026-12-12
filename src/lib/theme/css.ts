@@ -43,7 +43,8 @@ export function themeStylesheet(): string {
   for (const id of themeIds) {
     for (const mode of modes) {
       const selectors = [`:root[data-theme="${id}"][data-mode="${mode}"]`];
-      // Without the bootstrap (no JavaScript), the default theme still applies, dark unless told.
+      // Without the bootstrap (no JavaScript), the default theme still applies, in the system's
+      // mode: dark here, light from the media query below.
       if (id === defaultTheme) {
         selectors.push(`:root:not([data-theme])[data-mode="${mode}"]`);
         if (mode === "dark") selectors.push(":root:not([data-mode])");
@@ -51,5 +52,7 @@ export function themeStylesheet(): string {
       blocks.push(`${selectors.join(",")}{${themeDeclarations(resolveTheme(id, mode), mode)}}`);
     }
   }
+  const light = themeDeclarations(resolveTheme(defaultTheme, "light"), "light");
+  blocks.push(`@media (prefers-color-scheme:light){:root:not([data-mode]){${light}}}`);
   return `${blocks.join("\n")}\n`;
 }
