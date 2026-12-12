@@ -20,14 +20,13 @@ export function initHero(home: Home): void {
 
   // The main button downloads the visitor's default installer once it's out; otherwise it leads
   // to the download page, as it does without JavaScript. The chevron opens every other installer.
-  const os = desktopOs(navigator.userAgent);
+  const os = desktopOs(navigator.userAgent, navigator.maxTouchPoints);
   const main = $("[data-dl]", hero);
   main.dataset.os = os ?? "";
   $("[data-dl-label]", main).textContent = downloadLabel(release, os);
   const installer = heroInstaller(release, os);
   if (installer) {
     main.setAttribute("href", downloadUrl(release, installer));
-    main.setAttribute("download", "");
     $("[data-dl-line]", hero).textContent = versionLine(release, installer);
   }
 
@@ -52,13 +51,14 @@ function el(tag: string, className: string, text = ""): HTMLElement {
   return node;
 }
 
-function menuItem(href: string, file: boolean): HTMLAnchorElement {
+// No `download` attribute: browsers ignore it on another origin, and GitHub serves release files
+// as attachments anyway.
+function menuItem(href: string): HTMLAnchorElement {
   const link = document.createElement("a");
   link.className = "dlm-item";
   link.href = href;
   link.role = "menuitem";
   link.tabIndex = -1;
-  if (file) link.setAttribute("download", "");
   return link;
 }
 
@@ -85,7 +85,7 @@ function buildPopup(groups: MenuGroup[], note: string | undefined): HTMLElement 
     label.ariaHidden = "true";
     box.append(label);
     for (const item of group.items) {
-      const link = menuItem(item.href, item.file);
+      const link = menuItem(item.href);
       link.append(el("span", "fmt", item.format), el("span", "chip", item.arch));
       if (item.size !== undefined) link.append(el("span", "size num", item.size));
       box.append(link);
@@ -94,7 +94,7 @@ function buildPopup(groups: MenuGroup[], note: string | undefined): HTMLElement 
   }
   const rule = el("div", "dlm-rule");
   rule.role = "separator";
-  const all = menuItem("/download/", false);
+  const all = menuItem("/download/");
   all.textContent = "All downloads";
   menu.append(rule, all);
   popup.append(menu);
