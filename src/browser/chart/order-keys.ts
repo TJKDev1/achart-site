@@ -1,53 +1,53 @@
-// Order lines the keyboard can reach: one transparent button over each line, which Up and Down
-// move a tick at a time (ten with Shift). Each says its side and price, and a polite live region
-// reads out the new price. The pointer still drags the lines on the canvas underneath.
+// Order lines the keyboard can reach: one transparent vertical slider over each line (the WAI-ARIA
+// slider pattern), which Up and Down move a tick at a time, ten with Shift or Page Up and Down.
+// Each is named for its side and has the price as its value, so a screen reader reads out the new
+// price itself and no live region is needed. The pointer still drags the lines on the canvas.
 import type { OrderKey, Orders } from "../../lib/chart/features.ts";
-import { keyTicks, orderFocusOrder, orderName, stepPrice } from "../../lib/chart/orders.ts";
+import { keyTicks, orderFocusOrder, orderName, orderValueText, stepPrice } from "../../lib/chart/orders.ts";
 import type { PriceScale } from "./frame.ts";
 
 export class OrderKeys {
   readonly #orders: Orders;
   readonly #moved: () => void;
-  readonly #buttons = new Map<OrderKey, HTMLButtonElement>();
-  readonly #live = document.createElement("span");
+  readonly #handles = new Map<OrderKey, HTMLElement>();
 
   constructor(host: HTMLElement, orders: Orders, moved: () => void) {
     this.#orders = orders;
     this.#moved = moved;
-    this.#live.className = "sr";
-    this.#live.setAttribute("aria-live", "polite");
     for (const key of orderFocusOrder) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "order-key";
-      button.setAttribute("aria-keyshortcuts", "ArrowUp ArrowDown Shift+ArrowUp Shift+ArrowDown");
-      button.addEventListener("keydown", (e) => {
+      const handle = document.createElement("span");
+      handle.className = "order-key";
+      handle.tabIndex = 0;
+      handle.setAttribute("role", "slider");
+      handle.setAttribute("aria-orientation", "vertical");
+      handle.setAttribute("aria-label", orderName(key));
+      handle.addEventListener("keydown", (e) => {
         this.#key(key, e);
       });
-      this.#buttons.set(key, button);
-      host.append(button);
+      this.#handles.set(key, handle);
+      host.append(handle);
     }
-    host.append(this.#live);
-    this.#name();
+    this.#value();
   }
 
-  /** Puts each button over its line; call after every paint. */
+  /** Puts each handle over its line and gives it the visible price range; call after every paint. */
   place(scale: PriceScale, width: number): void {
-    for (const [key, button] of this.#buttons) {
-      button.style.top = `${Math.round(scale.y(this.#orders[key])) - 8}px`;
-      button.style.width = `${width}px`;
+    for (const [key, handle] of this.#handles) {
+      handle.style.top = `${Math.round(scale.y(this.#orders[key])) - 8}px`;
+      handle.style.width = `${width}px`;
+      handle.setAttribute("aria-valuemin", String(stepPrice(scale.lo, 0)));
+      handle.setAttribute("aria-valuemax", String(stepPrice(scale.hi, 0)));
     }
   }
 
   /** Moves an order to the tick nearest `price`, as a drag does. */
   drag(key: OrderKey, price: number): void {
     this.#orders[key] = stepPrice(price, 0);
-    this.#name();
+    this.#value();
   }
 
   remove(): void {
-    for (const button of this.#buttons.values()) button.remove();
-    this.#live.remove();
+    for (const handle of this.#handles.values()) handle.remove();
   }
 
   #key(key: OrderKey, e: KeyboardEvent): void {
@@ -55,13 +55,14 @@ export class OrderKeys {
     if (ticks === 0) return;
     e.preventDefault();
     this.#orders[key] = stepPrice(this.#orders[key], ticks);
-    this.#name();
-    this.#live.textContent = orderName(key, this.#orders[key]);
+    this.#value();
     this.#moved();
   }
 
-  #name(): void {
-    for (const [key, button] of this.#buttons)
-      button.setAttribute("aria-label", orderName(key, this.#orders[key]));
+  #value(): void {
+    for (const [key, handle] of this.#handles) {
+      handle.setAttribute("aria-valuenow", String(this.#orders[key]));
+      handle.setAttribute("aria-valuetext", orderValueText(this.#orders[key]));
+    }
   }
 }

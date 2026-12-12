@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { keyTicks, orderFocusOrder, orderName, orderTick, stepPrice } from "./orders.ts";
+import { keyTicks, orderFocusOrder, orderName, orderTick, orderValueText, stepPrice } from "./orders.ts";
 
 describe("stepPrice", () => {
   it("moves a price by whole ticks", () => {
@@ -30,6 +30,13 @@ describe("keyTicks", () => {
     expect(keyTicks("ArrowDown", true)).toBe(-10);
   });
 
+  it("moves ten ticks for Page Up and Page Down", () => {
+    expect(keyTicks("PageUp", false)).toBe(10);
+    expect(keyTicks("PageDown", false)).toBe(-10);
+    expect(keyTicks("PageUp", true)).toBe(10);
+    expect(keyTicks("PageDown", true)).toBe(-10);
+  });
+
   it("ignores other keys", () => {
     expect(keyTicks("ArrowLeft", false)).toBe(0);
     expect(keyTicks("Enter", true)).toBe(0);
@@ -37,11 +44,15 @@ describe("keyTicks", () => {
 });
 
 describe("orderName", () => {
-  it("says the side and the price", () => {
-    expect(orderName("entry", 95_982)).toBe("Buy limit at 95,982.0");
-    expect(orderName("sl", 95_282)).toBe("Stop, sell at 95,282.0");
-    expect(orderName("tp1", 97_082)).toBe("Take profit 1, sell at 97,082.0");
-    expect(orderName("tp2", 97_882)).toBe("Take profit 2, sell at 97,882.0");
+  it("says the side", () => {
+    expect(orderName("entry")).toBe("Buy limit");
+    expect(orderName("sl")).toBe("Stop, sell");
+    expect(orderName("tp1")).toBe("Take profit 1, sell");
+    expect(orderName("tp2")).toBe("Take profit 2, sell");
+  });
+
+  it("reads the price as the chart shows it", () => {
+    expect(orderValueText(95_982)).toBe("95,982.0");
   });
 
   it("go entry first, then the exits", () => {
