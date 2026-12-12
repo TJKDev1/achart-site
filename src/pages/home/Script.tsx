@@ -31,10 +31,10 @@ const aiActions = [
 function Permission() {
   return (
     <dialog class="perm" data-perm aria-label="Permission">
-      <h4>
+      <h3>
         <span class="mark-trust" />
         AI analysis wants to
-      </h4>
+      </h3>
       <ul>
         <li>Send this chart and script to your AI provider</li>
       </ul>
@@ -53,10 +53,8 @@ function Permission() {
 function Editor() {
   return (
     <div class="box">
-      <div class="tabs" role="tablist">
-        <button type="button" role="tab" aria-selected="true">
-          ema-cross.cs
-        </button>
+      <div class="tabs">
+        <span class="tab">ema-cross.cs</span>
       </div>
       <pre class="code">
         <CodeParts parts={highlight(emaCross)} />

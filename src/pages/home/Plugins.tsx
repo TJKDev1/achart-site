@@ -60,10 +60,8 @@ function Manager() {
 function Source() {
   return (
     <div class="box">
-      <div class="tabs" role="tablist">
-        <button type="button" role="tab" aria-selected="true">
-          Rust
-        </button>
+      <div class="tabs">
+        <span class="tab">Rust</span>
         <span class="file">plugins/sma/src/lib.rs</span>
       </div>
       <pre class="code">
