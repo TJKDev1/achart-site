@@ -17,11 +17,17 @@ const agents = {
 
 describe("desktopOs", () => {
   it("reads a desktop user agent", () => {
-    expect(desktopOs(agents.mac)).toBe("macOS");
-    expect(desktopOs(agents.linux)).toBe("Linux");
-    expect(desktopOs(agents.bareLinux)).toBe("Linux");
-    expect(desktopOs(agents.x11)).toBe("Linux");
-    expect(desktopOs(agents.windows)).toBe("Windows");
+    expect(desktopOs(agents.mac, 0)).toBe("macOS");
+    expect(desktopOs(agents.linux, 0)).toBe("Linux");
+    expect(desktopOs(agents.bareLinux, 0)).toBe("Linux");
+    expect(desktopOs(agents.x11, 0)).toBe("Linux");
+    expect(desktopOs(agents.windows, 0)).toBe("Windows");
+  });
+
+  it("tells an iPad asking for the desktop site from a Mac", () => {
+    expect(desktopOs(agents.mac, 5)).toBeUndefined();
+    expect(desktopOs(agents.mac, 1)).toBeUndefined();
+    expect(desktopOs(agents.windows, 10)).toBe("Windows");
   });
 
   it("names nothing on phones, tablets, ChromeOS and the unknown", () => {
@@ -35,7 +41,7 @@ describe("desktopOs", () => {
       "",
       "curl/8.0",
     ]) {
-      expect(desktopOs(agent)).toBeUndefined();
+      expect(desktopOs(agent, 0)).toBeUndefined();
     }
   });
 });

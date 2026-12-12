@@ -40,25 +40,101 @@
   color: var(--text-muted);
 }
 .dl {
-  display: flex;
-  align-items: center;
-  gap: 16px;
   margin-top: 24px;
-  flex-wrap: wrap;
 }
-.dl [data-os="Windows"] .i-dl,
-.dl :not([data-os="Windows"]) > .i-win {
+/* The split download button: the main part downloads, the chevron opens the other installers. */
+.dlsplit {
+  position: relative;
+  display: inline-flex;
+}
+.dlsplit .main {
+  border-radius: var(--radius-control) 0 0 var(--radius-control);
+}
+.dlsplit .chev {
+  padding: 0 12px;
+  border-left: 1px solid var(--bg);
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+}
+.dlsplit .i-os,
+.dlsplit [data-os]:not([data-os=""]) .i-dl {
   display: none;
 }
-.dl .alt {
+.dlsplit [data-os="Windows"] .i-Windows,
+.dlsplit [data-os="macOS"] .i-macOS,
+.dlsplit [data-os="Linux"] .i-Linux {
+  display: block;
+}
+/* Kept one line tall while empty, so the release adds no shift. */
+.pitch .dl-line {
+  min-height: 1.5em;
+  margin-top: 10px;
+  font-size: 13px;
+}
+/* Opens upwards: the hero clips anything below the button. */
+.dlm {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  z-index: 5;
+  min-width: 100%;
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--pad));
+  padding: 6px;
+  background: var(--surface-raised);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-popover);
   font-size: 14px;
+}
+.dlm-note {
+  padding: 4px 10px 6px;
+  font-size: 13px;
   color: var(--text-muted);
 }
-.dl .alt a {
-  color: var(--text);
-  text-decoration: underline;
-  text-decoration-color: var(--control-border);
-  text-underline-offset: 3px;
+.dlm-group + .dlm-group {
+  margin-top: 6px;
+}
+.dlm-os {
+  padding: 4px 10px 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.dlm-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 7px 10px;
+  border-radius: var(--radius-control);
+}
+.dlm-item:hover,
+.dlm-item:focus {
+  background: var(--hover);
+}
+.dlm-item .fmt {
+  min-width: 5.5em;
+  font-weight: 500;
+}
+/* As tall as the row's text line (14 px at 1.5), the label centred in it. */
+.dlm-item .chip {
+  display: inline-flex;
+  align-items: center;
+  height: 21px;
+  padding: 0 6px;
+  line-height: 1;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-control);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.dlm-item .size {
+  margin-left: auto;
+  padding-left: 14px;
+  color: var(--text-muted);
+}
+.dlm-rule {
+  margin: 6px 4px;
+  border-top: 1px solid var(--divider);
 }
 .themebar {
   position: absolute;
@@ -767,7 +843,9 @@
   }
   .dl {
     margin-top: 18px;
-    gap: 12px;
+  }
+  .dlm-item .fmt {
+    min-width: 0;
   }
   .themebar {
     display: none;
