@@ -13,6 +13,11 @@ export interface Page {
   description: string;
   /** Client entries in src/client this page loads, on top of `base`. */
   scripts?: string[];
+  /**
+   * The page opens on a full-bleed hero the header floats over (see Header). The page's script
+   * must call `watchHeader` from src/browser/header.ts.
+   */
+  overlayHeader?: boolean;
   body: () => VNode;
 }
 
@@ -22,6 +27,7 @@ export const pages: Page[] = [
     title: "AChart",
     description: "Free, open-source desktop charting and trading.",
     scripts: ["src/client/home.ts"],
+    overlayHeader: true,
     body: Home,
   },
   {

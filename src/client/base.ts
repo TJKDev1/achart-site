@@ -1,11 +1,28 @@
-// Loaded on every page: the shared styles and the light/dark toggle.
+// Loaded on every page: the theme stylesheet, the shared styles, and the mode controls.
+import "virtual:achart-themes.css";
 import "../styles/base.css";
+import { onThemeChange, savedMode, setThemeState, themeState } from "../browser/theme-store.ts";
+import { hashChoice } from "../lib/theme/ids.ts";
 
-const root = document.documentElement;
+const toggle = document.querySelector<HTMLButtonElement>("[data-mode-toggle]");
+const labelToggle = () => {
+  const label = themeState().mode === "dark" ? "Light mode" : "Dark mode";
+  toggle?.setAttribute("aria-label", label);
+  if (toggle !== null) toggle.title = label;
+};
+toggle?.addEventListener("click", () => {
+  setThemeState({ mode: themeState().mode === "dark" ? "light" : "dark" });
+});
+onThemeChange(labelToggle);
+labelToggle();
 
-document.querySelector("[data-mode-toggle]")?.addEventListener("click", () => {
-  const mode = root.dataset.mode === "light" ? "dark" : "light";
-  root.dataset.mode = mode;
-  localStorage.setItem("achart-mode", mode);
-  root.dispatchEvent(new CustomEvent("achart:mode", { detail: mode }));
+// #light, #dark and theme ids in the URL apply without being saved.
+addEventListener("hashchange", () => {
+  setThemeState(hashChoice(location.hash), { persist: false });
+});
+
+// Follow the system setting until the visitor picks a mode.
+matchMedia("(prefers-color-scheme: light)").addEventListener("change", (e) => {
+  if (savedMode() !== null || hashChoice(location.hash).mode !== undefined) return;
+  setThemeState({ mode: e.matches ? "light" : "dark" }, { persist: false });
 });
