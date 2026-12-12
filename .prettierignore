@@ -1,4 +1,6 @@
-# Copies from achart-app; formatted there.
+# Copies from achart-app, chartscript and achartengine; formatted there.
 src/brand/
 src/themes/
+content/docs/build/chartscript/
+content/docs/build/plugins/
 pnpm-lock.yaml
