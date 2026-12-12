@@ -130,3 +130,26 @@ export function fitPrices(input: FitInput): Fit {
   const tops = input.overlays.filter((o) => o.pos === "top");
   return solve(input, limits(tops, input.bars, input.spacing)) ?? { k: full, base: input.bottom };
 }
+
+/**
+ * The low and high of the finite values, for a pane's scale. Indicators are NaN while they warm
+ * up, so those are skipped. A flat or empty range is widened so the pane can still divide by it.
+ */
+export function finiteRange(values: Iterable<number>): { lo: number; hi: number } {
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (const value of values) {
+    if (!Number.isFinite(value)) continue;
+    lo = Math.min(lo, value);
+    hi = Math.max(hi, value);
+  }
+  if (lo > hi) return { lo: -1, hi: 1 };
+  if (lo === hi) return { lo: lo - 1, hi: hi + 1 };
+  return { lo, hi };
+}
+
+/** A CSS length in px (`"5px"`, `"5"`), or `fallback` for anything else (`rem`, `calc()`, ""). */
+export function pxOr(value: string, fallback: number): number {
+  const match = /^\s*(-?\d+(?:\.\d+)?)(?:px)?\s*$/u.exec(value);
+  return match?.[1] === undefined ? fallback : Number(match[1]);
+}

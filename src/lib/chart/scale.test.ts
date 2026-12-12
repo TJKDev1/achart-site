@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   barWidth,
+  finiteRange,
   fitPrices,
   hourStep,
+  pxOr,
   niceStep,
   overlayAround,
   type FitInput,
@@ -93,5 +95,44 @@ describe("fitPrices", () => {
   it("falls back to the full height when nothing fits", () => {
     expect(fit([topAt(250)])).toEqual({ k: 2, base: 210 });
     expect(fit([topAt(200), topAt(50, 20, 30)])).toEqual({ k: 0, base: 210 });
+  });
+});
+
+describe("finiteRange", () => {
+  it("spans the finite values", () => {
+    expect(finiteRange([3, -2, 5])).toEqual({ lo: -2, hi: 5 });
+  });
+
+  it("skips warm-up NaNs and infinities", () => {
+    expect(finiteRange([Number.NaN, 4, Infinity, 1, -Infinity])).toEqual({ lo: 1, hi: 4 });
+  });
+
+  it("widens a flat range", () => {
+    expect(finiteRange([2, 2, Number.NaN])).toEqual({ lo: 1, hi: 3 });
+  });
+
+  it("gives a unit range when nothing is finite", () => {
+    expect(finiteRange([Number.NaN])).toEqual({ lo: -1, hi: 1 });
+    expect(finiteRange([])).toEqual({ lo: -1, hi: 1 });
+  });
+});
+
+describe("pxOr", () => {
+  it("reads px and plain numbers", () => {
+    expect(pxOr("5px", 3)).toBe(5);
+    expect(pxOr(" 2.5 ", 3)).toBe(2.5);
+    expect(pxOr("12px", 3)).toBe(12);
+    expect(pxOr("1.25px", 3)).toBe(1.25);
+    expect(pxOr("0", 3)).toBe(0);
+    expect(pxOr("-1px", 3)).toBe(-1);
+  });
+
+  it("falls back for other lengths", () => {
+    expect(pxOr("0.25rem", 3)).toBe(3);
+    expect(pxOr("calc(2px + 1px)", 3)).toBe(3);
+    expect(pxOr("", 3)).toBe(3);
+    expect(pxOr("5pxx", 3)).toBe(3);
+    expect(pxOr("x5px", 3)).toBe(3);
+    expect(pxOr("5.px", 3)).toBe(3);
   });
 });

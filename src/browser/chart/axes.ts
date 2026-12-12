@@ -1,6 +1,7 @@
 // The lower pane, the frame, the axes and the crosshair.
 import { at } from "../../lib/chart/data.ts";
 import { axisTimeLabel, dateTimeLabel, formatPrice } from "../../lib/chart/format.ts";
+import { finiteRange } from "../../lib/chart/scale.ts";
 import { val, type Series } from "../../lib/chart/studies.ts";
 import { orderColour, orderKeys, polyline, snap, tag, type Frame } from "./frame.ts";
 import type { Ticks } from "./series.ts";
@@ -18,14 +19,9 @@ function paneRange(f: Frame): { lo: number; hi: number; levels: number[]; label:
   const m = f.study.macd;
   if (f.cfg.pane === "adx") return { lo: 0, hi: 100, levels: [20], label: "ADX 14" };
   if (f.cfg.pane !== "macd") return { lo: 0, hi: 100, levels: [30, 70], label: "RSI 14" };
-  let lo = Infinity;
-  let hi = -Infinity;
-  for (let i = f.g.i0; i <= f.g.i1; i++) {
-    const values = [val(m.line, i), val(m.signal, i), val(m.histogram, i)];
-    lo = Math.min(lo, ...values);
-    hi = Math.max(hi, ...values);
-  }
-  return { lo, hi, levels: [0], label: "MACD 12 26 9" };
+  const values: number[] = [];
+  for (let i = f.g.i0; i <= f.g.i1; i++) values.push(val(m.line, i), val(m.signal, i), val(m.histogram, i));
+  return { ...finiteRange(values), levels: [0], label: "MACD 12 26 9" };
 }
 
 function paneSeries(f: Frame, pane: PaneScale): void {

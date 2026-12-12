@@ -1,7 +1,7 @@
 // One frame of a chart: everything its layers need to draw, measured once per paint.
 import type { Candle } from "../../lib/chart/data.ts";
 import type { ChartFeatures, OrderKey } from "../../lib/chart/features.ts";
-import type { Overlay } from "../../lib/chart/scale.ts";
+import { pxOr, type Overlay } from "../../lib/chart/scale.ts";
 import { val, type Series, type Studies } from "../../lib/chart/studies.ts";
 import type { ResolvedTheme } from "../../lib/theme/resolve.ts";
 import type { Align, Pen } from "./pen.ts";
@@ -58,7 +58,7 @@ export const on = (flag: boolean | undefined): boolean => flag === true;
 export const snap = (v: number): number => Math.round(v) + 0.5;
 
 export const radius = (T: ResolvedTheme, max: number): number =>
-  Math.min(Number(T["radius-control"].replace("px", "")), max);
+  Math.min(pxOr(T["radius-control"], max), max);
 
 export const orderKeys: readonly OrderKey[] = ["sl", "tp1", "tp2", "entry"];
 

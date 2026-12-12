@@ -73,9 +73,9 @@ class CanvasChart implements Chart {
     this.#options = options;
     this.#theme = options.theme;
     this.#container = options.container ?? host.parentElement ?? host;
-    host.append(this.#canvas);
     const ctx = this.#canvas.getContext("2d");
     if (ctx === null) throw new Error("no 2D canvas");
+    host.append(this.#canvas);
     this.#ctx = ctx;
     this.#pen = new Pen(ctx);
     this.#viewport.right = this.#end() + this.#pad();

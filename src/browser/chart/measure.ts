@@ -10,18 +10,22 @@ import type { Pen } from "./pen.ts";
 /** The `[data-ob]` elements in `container`, as overlays in `host`'s pixels. Hidden ones don't count. */
 export function overlaysIn(container: HTMLElement, host: HTMLElement): Overlay[] {
   const hr = host.getBoundingClientRect();
-  return [...container.querySelectorAll<HTMLElement>("[data-ob]")]
-    .filter((el) => el.offsetParent !== null)
-    .map((el) => {
-      const r = el.getBoundingClientRect();
-      const box = {
-        left: r.left - hr.left,
-        right: r.right - hr.left,
-        top: r.top - hr.top,
-        bottom: r.bottom - hr.top,
-      };
-      return overlayAround(box, el.dataset["ob"] === "bottom" ? "bottom" : "top");
-    });
+  return (
+    [...container.querySelectorAll<HTMLElement>("[data-ob]")]
+      // getClientRects is empty only for elements that aren't rendered; offsetParent is also
+      // null for fixed ones, which still cover the chart.
+      .filter((el) => el.getClientRects().length > 0)
+      .map((el) => {
+        const r = el.getBoundingClientRect();
+        const box = {
+          left: r.left - hr.left,
+          right: r.right - hr.left,
+          top: r.top - hr.top,
+          bottom: r.bottom - hr.top,
+        };
+        return overlayAround(box, el.dataset["ob"] === "bottom" ? "bottom" : "top");
+      })
+  );
 }
 
 export interface View {
