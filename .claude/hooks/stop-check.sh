@@ -4,7 +4,11 @@
 input=$(cat)
 active=$(printf '%s' "$input" | jq -r '.stop_hook_active // false')
 cd "$(dirname "${BASH_SOURCE[0]}")/../.." || exit 0
-[ -d node_modules ] || exit 0
+if [ ! -d node_modules ]; then
+  git status --porcelain -- '*.ts' '*.tsx' 2>/dev/null | grep -q . &&
+    printf '{"systemMessage": "achart-site: skipped typecheck and lint; run pnpm install first."}\n'
+  exit 0
+fi
 
 # "Changed" means uncommitted (incl. untracked) or committed but not yet pushed.
 globs=('*.ts' '*.tsx' '*.css' '*.json')

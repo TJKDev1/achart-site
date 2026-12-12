@@ -27,6 +27,12 @@ deps() {
     | map(. // {} | keys) | add | .[]' 2>/dev/null | tr -d '\r' | sort -u
 }
 
+# If the edited file can't be reconstructed as JSON, ask rather than guess.
+if ! jq -e . >/dev/null 2>&1 <<<"$after"; then
+  jq -n '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: "Couldn'"'"'t read achart-site/package.json after this edit; check it adds no dependency (CLAUDE.md: no new dependency without asking)."}}'
+  exit 0
+fi
+
 added=$(comm -13 <(deps <<<"$before") <(deps <<<"$after") | tr '\n' ' ' | sed 's/ $//')
 [ -z "$added" ] && exit 0
 

@@ -16,7 +16,7 @@ strict as the engine's and the app's.
 - Unused files, exports and dependencies: `pnpm knip`
 - Prose: `pnpm prose` (padding and sales words in pages, comments, docs and commit messages)
 
-Hooks: oxfmt runs after every Edit/Write, an edit that adds a dependency to `package.json` asks
+Hooks: oxfmt runs after every Edit/Write, an edit to `package.json` or a `pnpm add` that adds a dependency asks
 the user first, and a Stop hook runs the type check and the linter when site files changed.
 Git hooks (`lefthook install` once per clone): format, lint and prose before a commit,
 Conventional Commits and prose on the message, `pnpm check` and `pnpm build` before a push.

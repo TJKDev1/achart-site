@@ -38,6 +38,9 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
       - name: Check each commit message
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
@@ -70,6 +73,6 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          files=$(git diff --name-only --diff-filter=AM "$BASE" -- 'src/lib/**/*.ts' | grep -v '\.test\.ts$' | paste -sd, -)
+          files=$(git diff --name-only --diff-filter=AM "$BASE" -- ':(glob)src/lib/**/*.ts' | grep -v '\.test\.ts$' | paste -sd, -)
           if [ -z "$files" ]; then echo "no library files changed"; exit 0; fi
           pnpm exec stryker run --mutate "$files"
