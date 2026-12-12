@@ -37,6 +37,20 @@ export function docPath(file: string): string {
   return page.endsWith("/index") ? `/docs/${page.slice(0, -"index".length)}` : `/docs/${page}/`;
 }
 
+/**
+ * A page's place among its siblings: front matter `order` if it has one, which must be a finite
+ * number, else `fallback`. content.ts passes a synced page's place in sources.json, and 0 for
+ * a page written here, so pages without an order sort by label among the 0s.
+ */
+export function pageOrder(order: string | undefined, fallback: number, file: string): number {
+  if (order === undefined) return fallback;
+  const value = Number(order);
+  if (order.trim() === "" || !Number.isFinite(value)) {
+    throw new Error(`docs: ${file} has order "${order}", which isn't a number`);
+  }
+  return value;
+}
+
 /** A shorter label for the nav: "ChartScript: built-ins" is "Built-ins". */
 export function navLabel(title: string): string {
   const label = title.replace(/^[^:]+:\s+/u, "");

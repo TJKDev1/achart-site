@@ -39,6 +39,8 @@ describe("resolveLink", () => {
     expect(resolveLink("xhttp://x", chartscript, pages)).toBeUndefined();
     expect(resolveLink("web+x.y-z:1", chartscript, pages)).toBeUndefined();
     expect(resolveLink("h2:x", chartscript, pages)).toBeUndefined();
+    expect(resolveLink("//evil.example/x", chartscript, pages)).toBeUndefined();
+    expect(resolveLink("/x//y", chartscript, pages)).toBe("/x//y");
   });
 
   it("sends a file that is a page here to that page, with its anchor", () => {

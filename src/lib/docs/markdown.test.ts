@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { sourceKey } from "./links.ts";
-import { codeBlock, escapeHtml, renderDoc, summarize, type RenderOptions } from "./markdown.ts";
+import {
+  codeBlock,
+  decodeEntities,
+  escapeHtml,
+  renderDoc,
+  summarize,
+  type RenderOptions,
+} from "./markdown.ts";
 
 const options: RenderOptions = {
   source: { repo: "chartscript", path: "docs/LANGUAGE.md" },
@@ -35,21 +42,36 @@ describe("summarize", () => {
 });
 
 describe("codeBlock", () => {
-  it("colours by the language it names, or the fallback", () => {
+  it("colours by the language its fence names", () => {
     expect(codeBlock("let x", "chartscript")).toBe(
       '<pre class="code"><code><span class="k">let</span> x</code></pre>\n',
     );
     expect(codeBlock("let x", "chartscript extra")).toContain('<span class="k">let</span>');
-    expect(codeBlock("let x", undefined, "chartscript")).toContain('<span class="k">let</span>');
-    expect(codeBlock("let x", "", "chartscript")).toContain('<span class="k">let</span>');
-    expect(codeBlock("let x", "sh", "chartscript")).toBe('<pre class="code"><code>let x</code></pre>\n');
+    expect(codeBlock("let x", "chartscript\textra")).toContain('<span class="k">let</span>');
+    expect(codeBlock("let x", "sh")).toBe('<pre class="code"><code>let x</code></pre>\n');
     expect(codeBlock("let x", "")).toBe('<pre class="code"><code>let x</code></pre>\n');
+    expect(codeBlock("let x")).toBe('<pre class="code"><code>let x</code></pre>\n');
   });
 
   it("escapes the code", () => {
     expect(codeBlock('a < "b"', "rust")).toBe(
       '<pre class="code"><code>a &lt; <span class="s">&quot;b&quot;</span></code></pre>\n',
     );
+  });
+});
+
+describe("decodeEntities", () => {
+  it("reads named, decimal and hex references", () => {
+    expect(decodeEntities("a &amp; b &lt;c&gt; &quot;d&quot; &apos;e&apos;")).toBe(`a & b <c> "d" 'e'`);
+    expect(decodeEntities("&#60;&#x3C;&#X3e;&#x1F600;")).toBe("<<>😀");
+    expect(decodeEntities("&#0;")).toBe("\0");
+  });
+
+  it("leaves anything else as it is", () => {
+    expect(decodeEntities("&nbsp; &AMP; & amp; &#; &#x; &#xG; &amp &#1114112; &#x110000;")).toBe(
+      "&nbsp; &AMP; & amp; &#; &#x; &#xG; &amp &#1114112; &#x110000;",
+    );
+    expect(decodeEntities("&#1114111;")).toBe(String.fromCodePoint(0x10_ff_ff));
   });
 });
 
@@ -131,19 +153,23 @@ describe("renderDoc blocks", () => {
     );
   });
 
-  it("colours code blocks, with the page's language for blocks that name none", () => {
-    const doc = render("# T\n\n```\nlet x\n```\n\n```rust\nlet y\n```\n\n```sh\nlet z\n```\n", {
-      codeLang: "chartscript",
-    });
+  it("colours only the code blocks that name their language", () => {
+    const doc = render("# T\n\n```\nlet x\n```\n\n```rust\nlet y\n```\n");
     expect(doc.html).toBe(
       [
-        '<pre class="code"><code><span class="k">let</span> x</code></pre>',
+        '<pre class="code"><code>let x</code></pre>',
         '<pre class="code"><code><span class="k">let</span> y</code></pre>',
-        '<pre class="code"><code>let z</code></pre>',
         "",
       ].join("\n"),
     );
-    expect(render("# T\n\n```\nlet x\n```\n").html).toBe('<pre class="code"><code>let x</code></pre>\n');
+  });
+
+  it("keeps headings and the description as plain text, references read", () => {
+    const doc = render('# `Option<T>` &amp; "q"\n\n## `Vec<u8>` &lt;raw&gt;\n\nUses `a<b>` &amp; c.\n');
+    expect(doc.title).toBe('Option<T> & "q"');
+    expect(doc.headings).toEqual([{ id: "vecu8-raw", text: "Vec<u8> <raw>", depth: 2 }]);
+    expect(doc.html).toContain('<h2 id="vecu8-raw"><code>Vec&lt;u8&gt;</code> &lt;raw&gt;');
+    expect(doc.description).toBe("Uses a<b> & c.");
   });
 });
 

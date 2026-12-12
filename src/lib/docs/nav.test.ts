@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildNav, docPath, navLabel, neighbours, readingOrder, type DocEntry } from "./nav.ts";
+import { buildNav, docPath, navLabel, neighbours, pageOrder, readingOrder, type DocEntry } from "./nav.ts";
 
 describe("docPath", () => {
   it("makes a page path from a file under content/docs", () => {
@@ -22,6 +22,23 @@ describe("docPath", () => {
       "x/use/a.md ",
     ]) {
       expect(() => docPath(file)).toThrow(`docs: ${file} isn't a lower-case path to a .md file`);
+    }
+  });
+});
+
+describe("pageOrder", () => {
+  it("reads the front matter's order, or falls back", () => {
+    expect(pageOrder("3", 9, "a.md")).toBe(3);
+    expect(pageOrder("-1.5", 9, "a.md")).toBe(-1.5);
+    expect(pageOrder(" 2 ", 9, "a.md")).toBe(2);
+    expect(pageOrder(undefined, 9, "a.md")).toBe(9);
+  });
+
+  it("refuses an order that isn't a finite number", () => {
+    for (const order of ["", " ", "two", "1x", "Infinity", "NaN"]) {
+      expect(() => pageOrder(order, 0, "use/a.md")).toThrow(
+        `docs: use/a.md has order "${order}", which isn't a number`,
+      );
     }
   });
 });

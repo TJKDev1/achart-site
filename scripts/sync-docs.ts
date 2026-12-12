@@ -29,23 +29,31 @@ const copies: Copy[] = [
   { repo: "achartengine", from: "docs/guide", to: "build/plugins" },
 ];
 
-const sources: Array<{ file: string; repo: string; path: string }> = [];
-for (const { repo, from, files, to } of copies) {
+// Read every source before touching content/docs, so a missing checkout or file stops the sync
+// with the old copies still in place.
+const read = copies.flatMap(({ repo, from, files, to }) => {
   const dir = join(root, repo, from);
   const names =
     files ??
     readdirSync(dir)
       .filter((name) => name.endsWith(".md"))
       .toSorted();
-  const out = join("content/docs", to);
-  rmSync(out, { recursive: true, force: true });
-  mkdirSync(out, { recursive: true });
-  for (const name of names) {
-    const file = `${to}/${name.toLowerCase()}`;
-    const text = readFileSync(join(dir, name), "utf8").replaceAll("\r\n", "\n");
-    writeFileSync(join("content/docs", file), text);
-    sources.push({ file, repo, path: `${from}/${name}` });
-    console.log(`${repo}/${from}/${name} -> content/docs/${file}`);
-  }
+  if (names.length === 0) throw new Error(`${dir} has no .md files to copy`);
+  return names.map((name) => ({
+    file: `${to}/${name.toLowerCase()}`,
+    repo,
+    path: `${from}/${name}`,
+    text: readFileSync(join(dir, name), "utf8").replaceAll("\r\n", "\n"),
+  }));
+});
+
+for (const { to } of copies) {
+  rmSync(join("content/docs", to), { recursive: true, force: true });
+  mkdirSync(join("content/docs", to), { recursive: true });
 }
+for (const { file, repo, path, text } of read) {
+  writeFileSync(join("content/docs", file), text);
+  console.log(`${repo}/${path} -> content/docs/${file}`);
+}
+const sources = read.map(({ file, repo, path }) => ({ file, repo, path }));
 writeFileSync("content/docs/build/sources.json", `${JSON.stringify(sources, null, 2)}\n`);

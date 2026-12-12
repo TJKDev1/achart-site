@@ -4,7 +4,14 @@
 import synced from "../../../content/docs/build/sources.json";
 import { type Source, sourceKey } from "../../lib/docs/links.ts";
 import { renderDoc, type RenderedDoc } from "../../lib/docs/markdown.ts";
-import { buildNav, docPath, navLabel, readingOrder, type SectionSpec } from "../../lib/docs/nav.ts";
+import {
+  buildNav,
+  docPath,
+  navLabel,
+  pageOrder,
+  readingOrder,
+  type SectionSpec,
+} from "../../lib/docs/nav.ts";
 
 const sections: SectionSpec[] = [
   { dir: "use", label: "Use AChart" },
@@ -37,10 +44,17 @@ const files = Object.entries(
   }),
 ).map(([key, text]) => ({ file: key.slice(prefix.length), text }));
 
-const sourceOf = (file: string): Source =>
-  synced.find((entry) => entry.file === file) ?? { repo: "achart-site", path: `content/docs/${file}` };
+const here = (file: string): Source => ({ repo: "achart-site", path: `content/docs/${file}` });
+const sourceOf = (file: string): Source => synced.find((entry) => entry.file === file) ?? here(file);
 
-const pages = new Map(files.map(({ file }) => [sourceKey(sourceOf(file)), docPath(file)]));
+// A page answers to both its names: its file here, which links written here use, and for a
+// synced copy its file in the repository it came from, which the copy's own links use.
+const pages = new Map(
+  files.flatMap(({ file }) => [
+    [sourceKey(here(file)), docPath(file)] as const,
+    [sourceKey(sourceOf(file)), docPath(file)] as const,
+  ]),
+);
 
 export const docs: Doc[] = files.map(({ file, text }) => {
   const source = sourceOf(file);
@@ -49,11 +63,7 @@ export const docs: Doc[] = files.map(({ file, text }) => {
     path: docPath(file),
     source: { repo: source.repo, path: source.path },
     synced: source.repo !== "achart-site",
-    rendered: renderDoc(text, {
-      source,
-      pages,
-      ...(file.startsWith("build/chartscript/") ? { codeLang: "chartscript" } : {}),
-    }),
+    rendered: renderDoc(text, { source, pages }),
   };
 });
 
@@ -61,8 +71,13 @@ export const nav = buildNav(
   docs.map((doc) => ({
     path: doc.path,
     label: doc.rendered.data["nav"] ?? navLabel(doc.rendered.title),
-    // Synced pages keep the order sync-docs.ts copies them in.
-    order: Number(doc.rendered.data["order"] ?? synced.findIndex((entry) => entry.file === doc.file)),
+    // A synced page keeps the place sync-docs.ts copied it in; a page written here without an
+    // order gets 0 (pageOrder).
+    order: pageOrder(
+      doc.rendered.data["order"],
+      doc.synced ? synced.findIndex((entry) => entry.file === doc.file) : 0,
+      doc.file,
+    ),
   })),
   sections,
 );

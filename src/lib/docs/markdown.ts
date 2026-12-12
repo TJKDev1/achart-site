@@ -27,8 +27,6 @@ export interface RenderOptions {
   source: Source;
   /** Page paths by source key (`sourceKey` in links.ts), for links between pages. */
   pages: ReadonlyMap<string, string>;
-  /** The language of a code block that names none. */
-  codeLang?: string;
 }
 
 const entities: Readonly<Record<string, string>> = {
@@ -41,6 +39,25 @@ const entities: Readonly<Record<string, string>> = {
 
 export function escapeHtml(text: string): string {
   return text.replaceAll(/[&<>"']/gu, (char) => entities[char] ?? char);
+}
+
+const named: Readonly<Record<string, string>> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+
+/**
+ * Plain text with character references read: a heading written `x &amp; y` is "x & y", for its
+ * id, its entry in "On this page" and the page title, which are escaped where they're written.
+ */
+export function decodeEntities(text: string): string {
+  return text.replaceAll(
+    /&(?:#(\d+)|#x([\da-f]+)|([a-z]+));/giu,
+    (whole, dec?: string, hex?: string, name?: string) => {
+      const hexCode = hex === undefined ? undefined : Number.parseInt(hex, 16);
+      const code = dec === undefined ? hexCode : Number(dec);
+      // Stryker disable next-line StringLiteral: name is set whenever dec and hex aren't
+      if (code === undefined) return named[name ?? ""] ?? whole;
+      return code <= 0x10_ff_ff ? String.fromCodePoint(code) : whole;
+    },
+  );
 }
 
 /** `text` with its spaces collapsed, cut at the last word that ends within `max` characters. */
@@ -63,11 +80,10 @@ function callout(inner: string): string {
   return `<div class="callout callout-${kind.toLowerCase()}" role="note"><p class="callout-title">${title}</p>${body}</div>\n`;
 }
 
-/** A code block, coloured for its language or, if it names none, for `fallback`. */
-// Stryker disable next-line StringLiteral: any fallback that names no language gives plain code
-export function codeBlock(text: string, lang: string | undefined, fallback = ""): string {
-  const named = (lang ?? "").replace(/\s.*/su, "");
-  const runs = tokenize(text, named === "" ? fallback : named).map(([run, kind]) =>
+/** A code block, coloured for the language its fence names; plain if it names none. */
+export function codeBlock(text: string, lang?: string): string {
+  // Stryker disable next-line StringLiteral: any text that names no language leaves the code plain
+  const runs = tokenize(text, (lang ?? "").replace(/\s.*/su, "")).map(([run, kind]) =>
     kind === "" ? escapeHtml(run) : `<span class="${kind}">${escapeHtml(run)}</span>`,
   );
   return `<pre class="code"><code>${runs.join("")}</code></pre>\n`;
@@ -84,7 +100,7 @@ interface Found {
 function renderer(found: Found, options: RenderOptions): RendererObject {
   return {
     heading({ tokens, depth }: Tokens.Heading) {
-      const text = this.parser.parseInline(tokens, this.parser.textRenderer);
+      const text = decodeEntities(this.parser.parseInline(tokens, this.parser.textRenderer));
       if (depth === 1 && found.title === undefined) {
         found.title = text;
         return "";
@@ -97,10 +113,10 @@ function renderer(found: Found, options: RenderOptions): RendererObject {
       return `<h${level} id="${id}">${inner} <a class="hash" href="#${id}" aria-label="Link to this section">#</a></h${level}>\n`;
     },
     paragraph({ tokens }: Tokens.Paragraph) {
-      found.firstParagraph ??= this.parser.parseInline(tokens, this.parser.textRenderer);
+      found.firstParagraph ??= decodeEntities(this.parser.parseInline(tokens, this.parser.textRenderer));
       return `<p>${this.parser.parseInline(tokens)}</p>\n`;
     },
-    code: ({ text, lang }: Tokens.Code) => codeBlock(text, lang, options.codeLang),
+    code: ({ text, lang }: Tokens.Code) => codeBlock(text, lang),
     blockquote({ tokens }: Tokens.Blockquote) {
       return callout(this.parser.parse(tokens));
     },

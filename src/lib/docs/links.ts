@@ -43,6 +43,8 @@ export function resolveLink(
   from: Source,
   pages: ReadonlyMap<string, string>,
 ): string | undefined {
+  // `//host/path` names another site without a scheme to check, so it isn't allowed.
+  if (href.startsWith("//")) return undefined;
   if (href.startsWith("#") || href.startsWith("/")) return href;
   const scheme = /^([a-z][\d+.a-z-]*):/iu.exec(href)?.[1];
   if (scheme !== undefined) return /^(?:https?|mailto)$/iu.test(scheme) ? href : undefined;
