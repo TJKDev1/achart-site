@@ -1,6 +1,7 @@
 # achart-site: notes for Claude
 
-AChart's website, at https://achart.app (Cloudflare, `wrangler.jsonc`). Public. Static: TSX pages rendered at build time with Preact,
+AChart's website. Until launch https://achart.app shows only a coming-soon page and the full site
+is at https://preview.achart.app behind Cloudflare Access (`wrangler.preview.jsonc`). Repo public. Static: TSX pages rendered at build time with Preact,
 small per-page TypeScript modules in the browser, Vite 8 and TypeScript 7. The rules are as
 strict as the engine's and the app's.
 
