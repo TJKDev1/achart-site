@@ -1,0 +1,154 @@
+/* The download page (src/pages/Download.tsx). Shared pieces are in base.css. */
+.plats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.plat {
+  display: flex;
+  flex-direction: column;
+}
+.plat > .rows {
+  flex: 1;
+}
+.plat > h2 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid var(--divider);
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.yours {
+  display: none;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-muted);
+}
+.plats[data-detected] .plat:first-child .yours {
+  display: inline;
+}
+.plat .row {
+  min-height: 56px;
+  font-weight: 600;
+}
+.plat .row small {
+  font-weight: 400;
+}
+/* The first platform's buttons are the page's primary action. */
+.btn-get {
+  border: 1px solid var(--control-border);
+  color: var(--text);
+}
+.btn-get:hover {
+  background: var(--hover);
+}
+.plat:first-child .btn-get {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.plat:first-child .btn-get:hover {
+  background: var(--accent-hover);
+}
+.btn-get:disabled,
+.plat:first-child .btn-get:disabled {
+  background: none;
+  border: 1px dashed var(--control-border);
+  color: var(--text-muted);
+  font-weight: 500;
+  cursor: default;
+}
+.req {
+  padding: 12px 16px 14px;
+  border-top: 1px solid var(--divider);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.dfacts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 48px;
+}
+.dfact {
+  border-top: 1px solid var(--control-border);
+  padding-top: 14px;
+}
+.dfact b {
+  display: block;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.dfact span {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.dmore {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 48px;
+}
+.dpad {
+  padding: 14px 16px;
+  font-size: 14px;
+}
+.dpad .sums {
+  padding: 0;
+}
+.sums .row {
+  align-items: baseline;
+  padding: 8px 0;
+}
+.sums .file {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sha {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  word-break: break-all;
+  text-align: right;
+}
+.dmore a.row:hover .link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 1100px) {
+  .plats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .plat:first-child {
+    grid-column: 1 / -1;
+  }
+  .dmore {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .plats,
+  .dfacts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .plat:first-child {
+    grid-column: auto;
+  }
+  .sums .row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .sha {
+    text-align: left;
+  }
+}

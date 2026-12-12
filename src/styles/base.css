@@ -297,7 +297,7 @@ section.pane {
   margin-bottom: 24px;
   border-bottom: max(1px, var(--heading-rule)) solid var(--heading-rule-color);
 }
-.phead h2 {
+.phead :is(h1, h2) {
   font-size: 32px;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -562,7 +562,7 @@ pre.code .c {
   section.pane {
     padding-top: 80px;
   }
-  .phead h2 {
+  .phead :is(h1, h2) {
     font-size: 26px;
   }
   .phead .tag {

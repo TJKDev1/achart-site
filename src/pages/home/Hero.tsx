@@ -2,7 +2,9 @@ import { ChartHost } from "../../components/ChartHost.tsx";
 import { Readout } from "../../components/Readout.tsx";
 import { DownloadIcon, WindowsIcon } from "../../components/icons.tsx";
 import { readoutValues } from "../../lib/chart/readout.ts";
+import { downloadLabel } from "../../lib/download.ts";
 import { candles } from "../../lib/home.ts";
+import { release } from "../../lib/release.ts";
 import { defaultTheme, themeIds, themeName } from "../../lib/theme/themes.ts";
 
 function Pitch() {
@@ -18,9 +20,7 @@ function Pitch() {
         <a class="btn btn-primary btn-lg" href="/download/" data-dl data-os="Windows">
           <WindowsIcon class="i-win" />
           <DownloadIcon class="i-dl" />
-          <span>
-            Download for <span data-dl-os>Windows</span>
-          </span>
+          <span data-dl-label>{downloadLabel(release, "Windows")}</span>
         </a>
         <span class="alt" data-dl-alt>
           <a href="/download/">macOS</a> · <a href="/download/">Linux</a>

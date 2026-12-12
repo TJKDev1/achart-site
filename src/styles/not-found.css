@@ -1,0 +1,25 @@
+/* The 404 page (src/pages/NotFound.tsx). */
+.nf {
+  min-height: 52vh;
+}
+.nf-code {
+  font-family: var(--font-readout);
+  font-weight: var(--price-readout-weight);
+  font-size: calc(var(--price-readout) * 4);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--text-faint);
+}
+.nf h1 {
+  margin-top: 16px;
+  font-size: 32px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-weight: 650;
+}
+.nf-links {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+}

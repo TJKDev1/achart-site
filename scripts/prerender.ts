@@ -1,7 +1,9 @@
-// Writes one HTML file per page into dist/, linking the hashed client files from Vite's manifest.
+// Writes one HTML file per page into dist/, linking the hashed client files from Vite's manifest,
+// then the files beside the pages: icons, the Open Graph image, sitemap.xml and robots.txt.
 import { readFileSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { pageFile } from "../src/lib/site.ts";
 import { asServerModule } from "./server-module.ts";
 
 interface Chunk {
@@ -48,10 +50,15 @@ for (const page of server.pages) {
     styles: [...new Set(entries.flatMap((entry) => stylesOf(entry)))].map((file) => `/${file}`),
     scripts: entries.map((entry) => `/${chunk(entry).file}`),
   });
-  const dir = join("dist", page.path);
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, "index.html"), html);
-  console.log(`${page.path} -> ${join(dir, "index.html")}`);
+  const file = join("dist", pageFile(page.path));
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, html);
+  console.log(`${page.path} -> ${file}`);
+}
+
+for (const { path, body } of server.siteFiles()) {
+  writeFileSync(join("dist", path), body());
+  console.log(path);
 }
 
 rmSync(".ssr", { recursive: true, force: true });
