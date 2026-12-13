@@ -69,6 +69,8 @@ describe("builds", () => {
     expect(home).toContain(`<link rel="canonical" href="${siteOrigin}/"/>`);
     expect(home).not.toContain("noindex");
     expect(soonHtml("/404.html")).toContain('<meta name="robots" content="noindex"/>');
+    expect(soonHtml("/404.html")).toContain("<title>AChart</title>");
+    expect(html("/soon/")).toContain("<title>AChart</title>");
   });
 
   it("give the coming-soon page no header or footer, whose links it can't keep", () => {

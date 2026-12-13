@@ -4,7 +4,7 @@
   display: flex;
   flex-direction: column;
   height: 100svh;
-  min-height: 520px;
+  min-height: 320px;
   overflow: hidden;
 }
 .soon-pane {
@@ -14,6 +14,9 @@
 /* The second chart holds "soon" on a phone. */
 .soon-pane + .soon-pane {
   display: none;
+}
+/* Only between drawn charts: without JavaScript the panes are empty. */
+.soon-pane + .soon-pane:has(canvas) {
   border-top: 1px solid var(--divider);
 }
 .soon-logo {

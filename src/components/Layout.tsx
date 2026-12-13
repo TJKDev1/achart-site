@@ -18,7 +18,8 @@ const noScript = `<style>${[
 ].join("")}</style>`;
 
 export function Layout({ page, assets }: { page: Page; assets: Assets }) {
-  const title = page.path === "/" ? page.title : `${page.title} · AChart`;
+  // A page titled after the site alone (the home page, the coming-soon pages) keeps it as it is.
+  const title = page.path === "/" || page.title === "AChart" ? page.title : `${page.title} · AChart`;
   return (
     <html lang="en">
       <head>
