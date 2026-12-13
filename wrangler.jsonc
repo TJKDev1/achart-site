@@ -1,11 +1,18 @@
-// Cloudflare Workers static assets: serves dist/ and answers unknown paths with dist/404.html.
-// Cloudflare's Git build runs `pnpm build` and then `wrangler deploy` with this file.
+// achart.app until launch: only the coming-soon page (`pnpm build:soon` writes dist-soon/), which
+// is also every unknown path's 404. The full site is at preview.achart.app (wrangler.preview.jsonc).
+// At launch, point `assets.directory` at ./dist and build with `pnpm build`.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "achart-site",
   "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "achart.app", "custom_domain": true },
+    { "pattern": "www.achart.app", "custom_domain": true },
+  ],
   "assets": {
-    "directory": "./dist",
+    "directory": "./dist-soon",
     "not_found_handling": "404-page",
   },
 }

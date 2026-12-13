@@ -15,7 +15,7 @@ export function Soon() {
         <ChartHost name="soon-0" label="Coming soon, drawn in candlesticks" />
       </div>
       <div class="soon-pane" aria-hidden="true">
-        <ChartHost name="soon-1" label="" />
+        <ChartHost name="soon-1" hidden />
       </div>
       <a class="link soon-src" href="https://github.com/TJKDev1" data-ob="bottom">
         GitHub

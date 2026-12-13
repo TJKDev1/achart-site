@@ -56,7 +56,7 @@ function PanePicker() {
 function Replay() {
   return (
     <div class="replay">
-      <button type="button" class="btn btn-quiet" data-play aria-label="Play replay" aria-pressed="false">
+      <button type="button" class="btn btn-quiet" data-play aria-label="Play replay">
         <span class="when-off">
           <PlayIcon />
           Replay

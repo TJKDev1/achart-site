@@ -6,7 +6,7 @@ pre-commit:
   jobs:
     - name: format
       glob: "*.{ts,tsx,css,json,md,yml}"
-      run: pnpm exec oxfmt --check {staged_files}
+      run: pnpm exec oxfmt --check --no-error-on-unmatched-pattern {staged_files}
     - name: lint
       glob: "*.{ts,tsx}"
       run: pnpm lint

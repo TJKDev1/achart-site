@@ -40,6 +40,18 @@ image from the page registry and `src/brand` at build time; the PNGs are drawn b
 `src/lib/raster.ts` and encoded by `src/lib/png.ts`. A page path ending in `.html`, such as
 `/404.html`, is written as that file (`pageFile` in `src/lib/site.ts`).
 
+### Docs
+
+The docs are Markdown under `content/docs/`, one page per file, rendered at build time
+(`src/pages/docs/`). `content/docs/use/` is the user guide, written here. `content/docs/build/`
+holds copies of the ChartScript docs and the engine's guides: `pnpm sync-docs` copies them from
+the `chartscript` and `achartengine` checkouts beside this one and records their origins in
+`content/docs/build/sources.json`; never edit the copies here. The pure parts (front matter,
+heading ids, the nav, link rewriting, code colours and the Markdown renderer, which shows raw
+HTML as text) are in `src/lib/docs/`. Links from a copy to another copied file become a page
+here, links to the engine's other docs go to its published book, and the rest go to GitHub.
+A quote that starts `[!NOTE]` or `[!WARNING]` becomes a callout.
+
 ### The coming-soon build
 
 Until the app is out, achart.app serves only the coming-soon page (`src/pages/Soon.tsx`): a chart

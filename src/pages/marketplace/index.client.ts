@@ -7,6 +7,7 @@ import {
   filterSearch,
   kindCounts,
   parseFilter,
+  shownLabel,
   withRuns,
   type Filter,
 } from "../../lib/marketplace/browse.ts";
@@ -40,6 +41,7 @@ function show(root: HTMLElement, cards: ReadonlyMap<string, HTMLElement>, filter
   for (const [id, card] of cards) card.hidden = !ids.has(id);
   $("[data-cards]", root).append(...shown.flatMap((item) => cards.get(item.id) ?? []));
   $("[data-empty]", root).hidden = shown.length > 0;
+  $("[data-shown]", root).textContent = shownLabel(shown.length);
 
   const counts = kindCounts(catalogue, filter);
   for (const el of root.querySelectorAll<HTMLElement>("[data-count]")) {
@@ -84,12 +86,13 @@ export function initMarketplace(): void {
   onButton(root, "[data-clear]", () => {
     search.value = "";
     set(parseFilter(""));
+    // The button that had focus is hidden now.
+    search.focus();
   });
   search.addEventListener("input", () => {
     set({ ...filter, query: search.value });
   });
 
-  $("[data-filters]", root).hidden = false;
   set(filter);
   const draw = () => {
     drawCards(root);

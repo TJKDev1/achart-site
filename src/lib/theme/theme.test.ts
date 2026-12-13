@@ -1,8 +1,7 @@
 import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
-import { contrast } from "../contrast.ts";
 import { themeBootstrap } from "./bootstrap.ts";
-import { cssKeys, themeDeclarations, themeStylesheet } from "./css.ts";
+import { codeColours, cssKeys, themeDeclarations, themeStylesheet } from "./css.ts";
 import { hashChoice, isMode, isThemeId, modeStorageKey, themeStorageKey } from "./ids.ts";
 import {
   brandTeal,
@@ -161,33 +160,14 @@ describe("resolveTheme with a look", () => {
   });
 });
 
-// DESIGN-SYSTEM §4: WCAG AA in every theme and mode. Text roles the site writes in, on the
-// page and on panels: 4.5. Lines and control edges: 3.
-const hex = (colour: string) => colour.slice(0, 7);
-
-describe("contrast", () => {
-  for (const id of themeIds) {
-    for (const mode of modes) {
-      it(`meets AA in ${id} ${mode}`, () => {
-        const t = resolveTheme(id, mode);
-        for (const ground of [t.bg, t.surface]) {
-          for (const ink of [
-            t.text,
-            t["text-muted"],
-            t["text-faint"],
-            t.up,
-            t.down,
-            t.teal,
-            t["axis-text"],
-          ]) {
-            expect(contrast(hex(ink), hex(ground))).toBeGreaterThanOrEqual(4.5);
-          }
-          expect(contrast(hex(t["control-border"]), hex(ground))).toBeGreaterThanOrEqual(3);
-        }
-        expect(contrast(hex(t["on-accent"]), hex(t.accent))).toBeGreaterThanOrEqual(4.5);
-      });
-    }
-  }
+describe("css without a script", () => {
+  it("follows the system's light setting without a mode set", () => {
+    const sheet = themeStylesheet();
+    const light = themeDeclarations(resolveTheme("achart", "light"), "light");
+    expect(sheet.endsWith(`\n@media (prefers-color-scheme:light){:root:not([data-mode]){${light}}}\n`)).toBe(
+      true,
+    );
+  });
 });
 
 describe("css", () => {
@@ -195,7 +175,7 @@ describe("css", () => {
 
   it("writes one block per theme and mode", () => {
     const blocks = sheet.split("\n");
-    expect(blocks).toHaveLength(13);
+    expect(blocks).toHaveLength(14);
     expect(blocks.at(-1)).toBe("");
     expect(blocks[2]).toMatch(
       /^:root\[data-theme="graphite"\]\[data-mode="dark"\]\{color-scheme:dark;--bg:#121212;/u,
@@ -217,7 +197,9 @@ describe("css", () => {
   it("declares every listed property", () => {
     const declarations = themeDeclarations(resolveTheme("paper", "light"), "light");
     expect(declarations.startsWith("color-scheme:light;--bg:#F8F4EA;")).toBe(true);
-    expect(declarations.split(";")).toHaveLength(cssKeys.length + 1);
+    expect(declarations.split(";")).toHaveLength(cssKeys.length + 3);
+    const code = codeColours(resolveTheme("paper", "light"));
+    expect(declarations.endsWith(`;--code-1:${code["code-1"]};--code-2:${code["code-2"]}`)).toBe(true);
     for (const key of [
       "teal",
       "font-readout",

@@ -57,6 +57,12 @@ export function kindCounts(items: readonly Item[], filter: Filter): Record<Kind 
   return counts;
 }
 
+/** What a screen reader hears after the filters change. */
+export function shownLabel(count: number): string {
+  if (count === 0) return "Nothing matches";
+  return count === 1 ? "1 listing" : `${count} listings`;
+}
+
 /** Switching between data and code drops a kind filter the switch rules out. */
 export function withRuns(filter: Filter, runs: Runs): Filter {
   if (runs === "all") return { ...filter, runs };

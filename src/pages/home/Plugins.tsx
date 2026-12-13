@@ -60,10 +60,8 @@ function Manager() {
 function Source() {
   return (
     <div class="box">
-      <div class="tabs" role="tablist">
-        <button type="button" role="tab" aria-selected="true">
-          Rust
-        </button>
+      <div class="tabs">
+        <span class="tab">Rust</span>
         <span class="file">plugins/sma/src/lib.rs</span>
       </div>
       <pre class="code">
@@ -88,7 +86,7 @@ function Request() {
         <div class="row">Draw on the chart</div>
       </div>
       <div class="acts">
-        <a class="link" href="/docs/#plugins">
+        <a class="link" href="/docs/build/plugins/first-plugin/">
           Write a plugin
         </a>
         <button type="button" class="btn btn-quiet">

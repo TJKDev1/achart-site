@@ -1,13 +1,15 @@
 # achart-site: notes for Claude
 
-AChart's website, at https://achart.app (Cloudflare, `wrangler.jsonc`). Public. Static: TSX pages rendered at build time with Preact,
+AChart's website. Until launch https://achart.app shows only a coming-soon page and the full site
+is at https://preview.achart.app behind Cloudflare Access (`wrangler.preview.jsonc`). Repo public. Static: TSX pages rendered at build time with Preact,
 small per-page TypeScript modules in the browser, Vite 8 and TypeScript 7. The rules are as
 strict as the engine's and the app's.
 
 ## Commands
 
 - Everything: `pnpm check` (types, lint, format, tests, unused code, prose), then `pnpm build`
-  (which also checks links, anchors, one `<h1>` per page and the size budget)
+  (which also checks links, anchors, one `<h1>` per page, the accessibility basics and the size
+  budget)
 - Types: `pnpm typecheck` (TypeScript 7, every strict flag in `tsconfig.json`)
 - Lint: `pnpm lint` (oxlint with type information; every warning fails)
 - Format: `pnpm format`, checked by `pnpm format:check`
@@ -47,6 +49,8 @@ Fix what they report; never silence them.
 
 - The brand comes from achart-app: `docs/DESIGN-SYSTEM.md` §4 (rules for every screen) and §6
   (brand). The logo and theme files are copies (`pnpm sync-brand`); never redraw or edit them here.
+- The ChartScript docs and the engine's guides under `content/docs/build/` are copies too
+  (`pnpm sync-docs`); change them in their own repositories.
 - Every theme in both modes meets WCAG AA: 4.5 for text, 3 for lines and controls. Tests check
   this with `src/lib/contrast.ts`; check new colours the same way.
 - Brand teal is allowed on the site (it's marketing) but only for the logo and links. No purple,
@@ -61,6 +65,8 @@ Fix what they report; never silence them.
 ## Workflow
 
 - Conventional Commits (`feat(home): ...`), subjects of 72 characters at most; a hook checks
-  them. Small changes go straight to `main`. Larger ones (a new page, a dependency, the build
-  pipeline, >~300 lines) go in a PR with green CI and an independent `/code-review` before
-  merging.
+  them.
+- Every change goes through a PR: `main` requires CI's `required` job (engine ADR 0069). Turn on
+  auto-merge with `gh pr merge --auto --squash` and move on; don't poll CI with sleep loops. A
+  change to only the root Markdown files skips the build. Larger changes (a new page, a
+  dependency, the build pipeline, >~300 lines) also need an independent `/code-review` first.

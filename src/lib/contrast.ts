@@ -29,3 +29,30 @@ export function contrast(a: string, b: string): number {
   const [la, lb] = [luminance(a), luminance(b)];
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
+
+const hex2 = (n: number) => Math.round(n).toString(16).padStart(2, "0").toUpperCase();
+
+/** `a` mixed with `b` in sRGB: 0 gives `a`, 1 gives `b`. Alpha is ignored. */
+export function mix(a: string, b: string, amount: number): string {
+  const [ar, ag, ab] = parseHex(a);
+  const [br, bg, bb] = parseHex(b);
+  const at = (from: number, to: number) => hex2(from + (to - from) * amount);
+  return `#${at(ar, br)}${at(ag, bg)}${at(ab, bb)}`;
+}
+
+/** A colour with alpha (`#rrggbbaa`) laid over an opaque `ground`, as the browser paints it. */
+export function over(top: string, ground: string): string {
+  const alpha = top.length === 9 ? Number.parseInt(top.slice(7), 16) / 255 : 1;
+  return mix(ground, top, alpha);
+}
+
+/**
+ * `ink` as it is if it reaches `min` against every ground, else moved toward `toward` a tenth at
+ * a time until it does. For a theme colour the site sets text in, such as code highlighting.
+ */
+export function legible(ink: string, toward: string, grounds: readonly string[], min = 4.5): string {
+  for (let step = 0; ; step++) {
+    const colour = mix(ink, toward, step / 10);
+    if (step === 10 || grounds.every((ground) => contrast(colour, ground) >= min)) return colour;
+  }
+}

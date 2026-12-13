@@ -35,7 +35,7 @@ const rules = [
 export function Neutrality() {
   return (
     <div class="wrap">
-      <section class="pane neutral">
+      <section class="pane page neutral">
         <div class="phead">
           <h1>Neutrality</h1>
           <p>No exchange pays for a place.</p>

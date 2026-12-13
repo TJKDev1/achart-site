@@ -69,9 +69,12 @@ export function initCharting(home: Home): void {
     press("[data-tool]", (b) => isToolKey(b.dataset.tool) && tools[b.dataset.tool] === true, section);
     press("[data-pane]", (b) => b.dataset.pane === tools.pane, section);
     const cut = tools.cut ?? lastIndex;
+    const when = cut === lastIndex ? "Live" : dateTimeLabel(at(candles, cut).t);
     scrub.value = String(cut);
-    $("[data-scrub-t]", section).textContent = cut === lastIndex ? "Live" : dateTimeLabel(at(candles, cut).t);
-    play.setAttribute("aria-pressed", String(replay.playing));
+    scrub.setAttribute("aria-valuetext", when);
+    $("[data-scrub-t]", section).textContent = when;
+    // The label says what a press does; a pressed state on top would say it twice.
+    play.toggleAttribute("data-playing", replay.playing);
     play.setAttribute("aria-label", replay.playing ? "Pause replay" : "Play replay");
   };
   const replay = new Replay(tools, chart, sync);

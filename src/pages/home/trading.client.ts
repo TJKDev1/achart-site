@@ -30,7 +30,6 @@ export function initTrading(home: Home): void {
   });
   onButton(section, "[data-review]", () => {
     showDialog(confirm, true);
-    $("[data-cancel]", confirm).focus();
   });
   onButton(section, "[data-cancel]", () => {
     showDialog(confirm, false);

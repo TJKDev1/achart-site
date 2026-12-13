@@ -1,0 +1,22 @@
+[
+  {
+    "file": "build/chartscript/language.md",
+    "repo": "chartscript",
+    "path": "docs/LANGUAGE.md"
+  },
+  {
+    "file": "build/chartscript/grammar.md",
+    "repo": "chartscript",
+    "path": "docs/GRAMMAR.md"
+  },
+  {
+    "file": "build/chartscript/builtins.md",
+    "repo": "chartscript",
+    "path": "docs/BUILTINS.md"
+  },
+  {
+    "file": "build/plugins/first-plugin.md",
+    "repo": "achartengine",
+    "path": "docs/guide/first-plugin.md"
+  }
+]
