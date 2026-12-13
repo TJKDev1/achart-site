@@ -1,11 +1,14 @@
-// Every page on the site. A page's path ends in "/" and becomes dist/<path>/index.html, or is a
-// file at the root such as /404.html (pageFile in src/lib/site.ts).
+// Every page on the site, and the pages of the coming-soon build (src/lib/build.ts). A page's path
+// ends in "/" and becomes <out>/<path>/index.html, or is a file at the root such as /404.html
+// (pageFile in src/lib/site.ts).
 import type { VNode } from "preact";
+import type { Build } from "./lib/build.ts";
 import { Download } from "./pages/Download.tsx";
 import { Home } from "./pages/Home.tsx";
 import { Marketplace } from "./pages/Marketplace.tsx";
 import { Neutrality } from "./pages/Neutrality.tsx";
 import { NotFound } from "./pages/NotFound.tsx";
+import { Soon } from "./pages/Soon.tsx";
 import { docsPages } from "./pages/docs/pages.tsx";
 import { itemPages } from "./pages/marketplace/Item.tsx";
 
@@ -23,7 +26,22 @@ export interface Page {
   overlayHeader?: boolean;
   /** Kept out of search engines and the sitemap, and given no canonical URL. */
   noindex?: boolean;
+  /** Only the body: no header or footer, whose links lead to pages the build may not have. */
+  bare?: boolean;
   body: () => VNode;
+}
+
+/** The coming-soon page at `path`. */
+function soon(path: string, extra: Partial<Page> = {}): Page {
+  return {
+    path,
+    title: "AChart",
+    description: "Free, open-source desktop charting and trading. Coming soon.",
+    scripts: ["src/client/soon.ts"],
+    bare: true,
+    body: Soon,
+    ...extra,
+  };
 }
 
 export const pages: Page[] = [
@@ -66,4 +84,12 @@ export const pages: Page[] = [
     noindex: true,
     body: NotFound,
   },
+  // A preview of the coming-soon build's page.
+  soon("/soon/", { noindex: true }),
 ];
+
+/** The pages each build writes. The coming-soon build is only that page, also as its 404. */
+export const builds: Record<Build, Page[]> = {
+  site: pages,
+  soon: [soon("/"), soon("/404.html", { noindex: true })],
+};

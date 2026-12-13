@@ -1,11 +1,18 @@
 import { describe, expect, it } from "vitest";
+import { soonEntries } from "./lib/build.ts";
 import { pageFile, siteOrigin } from "./lib/site.ts";
 import type { Page } from "./pages.tsx";
-import { findPage, pages, render, scriptsOf, siteFiles } from "./server.tsx";
+import { builds, findPage, pages, render, scriptsOf, siteFiles } from "./server.tsx";
 
 function html(path: string): string {
   const page = findPage(path);
   if (page === undefined) throw new Error(`no page at ${path}`);
+  return render(page, { styles: [], scripts: [] });
+}
+
+function soonHtml(path: string): string {
+  const page = builds.soon.find((soon) => soon.path === path);
+  if (page === undefined) throw new Error(`no coming-soon page at ${path}`);
   return render(page, { styles: [], scripts: [] });
 }
 
@@ -17,10 +24,11 @@ describe("pages", () => {
     expect(new Set(files).size).toBe(files.length);
   });
 
-  it("include the 404 page, out of search engines", () => {
+  it("include the 404 page and the coming-soon preview, out of search engines", () => {
     const notFound = findPage("/404.html");
+    const soon = findPage("/soon/");
     expect(notFound?.noindex).toBe(true);
-    expect(pages.filter((page) => page.noindex === true)).toEqual([notFound]);
+    expect(pages.filter((page) => page.noindex === true)).toEqual([notFound, soon]);
   });
 
   it("are found by their path", () => {
@@ -36,6 +44,43 @@ describe("pages", () => {
 
   it("load base first", () => {
     for (const page of pages) expect(scriptsOf(page)[0]).toBe("src/client/base.ts");
+  });
+});
+
+describe("builds", () => {
+  const [soonHome, soonNotFound] = builds.soon;
+
+  it("make the whole site, or only the coming-soon page and its 404", () => {
+    expect(builds.site).toBe(pages);
+    expect(builds.soon.map((page) => page.path)).toEqual(["/", "/404.html"]);
+    expect(soonHome?.body).toBe(findPage("/soon/")?.body);
+    expect(soonNotFound?.body).toBe(soonHome?.body);
+  });
+
+  it("bundle every script the coming-soon pages load", () => {
+    for (const page of builds.soon) {
+      for (const entry of scriptsOf(page)) expect(soonEntries).toContain(entry);
+    }
+  });
+
+  it("let search engines index the coming-soon page but not its 404", () => {
+    const home = soonHtml("/");
+    expect(home).toContain("<title>AChart</title>");
+    expect(home).toContain(`<link rel="canonical" href="${siteOrigin}/"/>`);
+    expect(home).not.toContain("noindex");
+    expect(soonHtml("/404.html")).toContain('<meta name="robots" content="noindex"/>');
+    expect(soonHtml("/404.html")).toContain("<title>AChart</title>");
+    expect(html("/soon/")).toContain("<title>AChart</title>");
+  });
+
+  it("give the coming-soon page no header or footer, whose links it can't keep", () => {
+    const home = soonHtml("/");
+    expect(home).not.toContain("<header");
+    expect(home).not.toContain("<footer");
+    expect(home.match(/<h1[\s>]/gu)).toHaveLength(1);
+    expect(home).toContain("Coming soon");
+    expect(html("/download/")).toContain("<header");
+    expect(html("/download/")).toContain("<footer");
   });
 });
 
@@ -120,6 +165,14 @@ describe("siteFiles", () => {
     for (const page of pages) {
       expect(sitemap.includes(`<loc>${siteOrigin}${page.path}</loc>`)).toBe(page.noindex !== true);
     }
+  });
+
+  it("list only the coming-soon page in its build's sitemap", () => {
+    const soon = new Map(siteFiles("soon").map((file) => [file.path, file.body()]));
+    const sitemap = String(soon.get("/sitemap.xml"));
+    expect([...sitemap.matchAll(/<loc>([^<]*)<\/loc>/gu)].map((m) => m[1])).toEqual([`${siteOrigin}/`]);
+    expect(soon.get("/robots.txt")).toBe(files.get("/robots.txt"));
+    expect([...soon.keys()]).toEqual([...files.keys()]);
   });
 
   it("include every file the head links", () => {

@@ -1,0 +1,67 @@
+/* The coming-soon page (src/pages/Soon.tsx): one screen of chart. */
+.soon {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  min-height: 320px;
+  overflow: hidden;
+}
+.soon-pane {
+  position: relative;
+  flex: 1;
+}
+/* The second chart holds "soon" on a phone. */
+.soon-pane + .soon-pane {
+  display: none;
+}
+/* Only between drawn charts: without JavaScript the panes are empty. */
+.soon-pane + .soon-pane:has(canvas) {
+  border-top: 1px solid var(--divider);
+}
+.soon-logo {
+  position: absolute;
+  z-index: 2;
+  left: var(--pad);
+  top: 32px;
+}
+.soon-logo .logo,
+.soon-logo .logo svg {
+  height: 24px;
+}
+/* Without JavaScript the words are text; once the chart draws them, only screen readers read it. */
+.soon-title {
+  position: absolute;
+  z-index: 2;
+  left: var(--pad);
+  top: 40%;
+  font-size: 56px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+.soon:has(canvas) .soon-title {
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.soon-src {
+  position: absolute;
+  z-index: 2;
+  left: var(--pad);
+  bottom: 40px;
+  font-size: 14px;
+}
+
+@media (max-width: 760px) {
+  .soon-pane + .soon-pane {
+    display: block;
+  }
+  .soon-logo {
+    top: 20px;
+  }
+  .soon-title {
+    font-size: 36px;
+  }
+}

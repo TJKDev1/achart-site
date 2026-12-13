@@ -11,6 +11,7 @@ pnpm install
 pnpm dev      # http://localhost:5173
 pnpm check    # types, lint, format, tests, unused code, prose
 pnpm build    # static files in dist/, then link and size checks
+pnpm build:soon   # only the coming-soon page, in dist-soon/
 lefthook install   # once per clone: the git hooks
 ```
 
@@ -50,6 +51,15 @@ heading ids, the nav, link rewriting, code colours and the Markdown renderer, wh
 HTML as text) are in `src/lib/docs/`. Links from a copy to another copied file become a page
 here, links to the engine's other docs go to its published book, and the rest go to GitHub.
 A quote that starts `[!NOTE]` or `[!WARNING]` becomes a callout.
+
+### The coming-soon build
+
+Until the app is out, achart.app serves only the coming-soon page (`src/pages/Soon.tsx`): a chart
+whose candles spell "Coming soon", from the small candle font in `src/lib/lettering.ts`. `pnpm build:soon` writes it to
+dist-soon/ as `index.html` and `404.html`, with the icons, the Open Graph image, `robots.txt` and a
+sitemap of that one page. `src/lib/build.ts` picks the build: `builds` in `src/pages.tsx` lists
+each build's pages, and the Vite config bundles only the client entries the page loads, so no
+other page's code ships. The full site has the page at `/soon/` to preview it.
 
 ### Charts
 

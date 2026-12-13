@@ -12,6 +12,8 @@ export function asServerModule(module: unknown): ServerModule {
     if (typeof Reflect.get(module, name) !== "function") throw new TypeError(`the renderer has no ${name}()`);
   }
   if (!Array.isArray(Reflect.get(module, "pages"))) throw new TypeError("the renderer has no pages");
+  const builds: unknown = Reflect.get(module, "builds");
+  if (typeof builds !== "object" || builds === null) throw new TypeError("the renderer has no builds");
   // Checked above: the module has every export ServerModule names.
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- shape checked field by field
   return module as ServerModule;

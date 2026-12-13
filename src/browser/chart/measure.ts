@@ -71,12 +71,14 @@ interface ScaleInput {
   overlays: Overlay[];
   /** Space kept free above the highest bar. */
   topMin: number;
+  volumeShare: number;
+  prices: { lo: number; hi: number } | undefined;
 }
 
 /** The price scale for the visible bars (and bands and orders), clear of the overlays. */
-function priceScale({ data, cfg, g, overlays, topMin }: ScaleInput): PriceScale {
+function priceScale({ data, cfg, g, overlays, topMin, volumeShare, prices }: ScaleInput): PriceScale {
   const study = studiesOf(data);
-  const volH = on(cfg.volume) ? g.priceH * 0.12 : 0;
+  const volH = on(cfg.volume) ? g.priceH * volumeShare : 0;
   let lo = Infinity;
   let hi = -Infinity;
   let maxV = 1;
@@ -93,6 +95,7 @@ function priceScale({ data, cfg, g, overlays, topMin }: ScaleInput): PriceScale 
     lo = Math.min(lo, v - 200);
     hi = Math.max(hi, v + 200);
   }
+  if (prices !== undefined) ({ lo, hi } = prices);
   if (hi <= lo) hi = lo + 1;
   const bottom = g.priceH - volH - 14;
   const { k, base } = fitPrices({ lo, hi, top: topMin, bottom, overlays, bars, spacing: g.step });
@@ -103,7 +106,14 @@ export interface FrameInput {
   ctx: CanvasRenderingContext2D;
   pen: Pen;
   T: ResolvedTheme;
-  options: { data: readonly Candle[]; features: ChartFeatures; topMin?: number; frameTop?: number };
+  options: {
+    data: readonly Candle[];
+    features: ChartFeatures;
+    topMin?: number;
+    volumeShare?: number;
+    prices?: { lo: number; hi: number };
+    frameTop?: number;
+  };
   view: View;
   overlays: Overlay[];
 }
@@ -111,7 +121,15 @@ export interface FrameInput {
 export function buildFrame({ ctx, pen, T, options, view, overlays }: FrameInput): Frame {
   const { data, features: cfg } = options;
   const g = geometry(pen, T["font-axis"], view, cfg.pane);
-  const ps = priceScale({ data, cfg, g, overlays, topMin: options.topMin ?? 16 });
+  const ps = priceScale({
+    data,
+    cfg,
+    g,
+    overlays,
+    topMin: options.topMin ?? 16,
+    volumeShare: options.volumeShare ?? 0.12,
+    prices: options.prices,
+  });
   const bw = barWidth(g.step, Number(T["candle-width"]));
   const study = studiesOf(data);
   return {

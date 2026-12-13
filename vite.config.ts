@@ -3,9 +3,11 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { extname, join } from "node:path";
 import { defineConfig, type Plugin, type ViteDevServer } from "vite";
 import { asServerModule } from "./scripts/server-module.ts";
+import { buildOf, entriesOf, outDirOf } from "./src/lib/build.ts";
 import { themeStylesheet } from "./src/lib/theme/css.ts";
 
-// Every file in src/client is an entry: pages name the ones they need (src/pages.tsx).
+// Every file in src/client is an entry: pages name the ones they need (src/pages.tsx). The
+// coming-soon build (`--mode soon`) bundles only its own (entriesOf in src/lib/build.ts).
 const clientEntries = Object.fromEntries(
   readdirSync("src/client")
     .filter((name) => name.endsWith(".ts"))
@@ -75,7 +77,7 @@ function themeStyles(): Plugin {
   };
 }
 
-// `vite preview` serves dist/ the way a static host does: /docs/ is dist/docs/index.html, /docs
+// `vite preview` serves dist/ (or `--outDir dist-soon`) the way a static host does: /docs/ is dist/docs/index.html, /docs
 // redirects to /docs/, and an address with no file gets dist/404.html. With appType "custom",
 // Vite serves no HTML by itself.
 function pagesInPreview(): Plugin {
@@ -112,9 +114,18 @@ function pagesInPreview(): Plugin {
   };
 }
 
-export default defineConfig(({ isSsrBuild = false }) => ({
-  appType: "custom",
-  oxc: { jsx: { runtime: "automatic", importSource: "preact" } },
-  plugins: [themeStyles(), pagesInDev(), pagesInPreview()],
-  build: isSsrBuild ? { emptyOutDir: true } : { manifest: true, rolldownOptions: { input: clientEntries } },
-}));
+export default defineConfig(({ isSsrBuild = false, mode }) => {
+  const build = buildOf(mode);
+  return {
+    appType: "custom",
+    oxc: { jsx: { runtime: "automatic", importSource: "preact" } },
+    plugins: [themeStyles(), pagesInDev(), pagesInPreview()],
+    build: isSsrBuild
+      ? { emptyOutDir: true }
+      : {
+          outDir: outDirOf(build),
+          manifest: true,
+          rolldownOptions: { input: entriesOf(build, clientEntries) },
+        },
+  };
+});

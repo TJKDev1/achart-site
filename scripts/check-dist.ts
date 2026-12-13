@@ -1,17 +1,18 @@
-// Checks the built site in dist/: every internal link and asset resolves (including absolute URLs
-// on the site's origin, such as the canonical link and the Open Graph image), every `#id` link
-// finds its target, each page has one <h1>, the accessibility basics hold (see a11yProblems), and
-// each page's JavaScript and CSS stay within budget.
+// Checks the built site in dist/, or dist-soon/ with the argument `soon`: every internal link and
+// asset resolves (including absolute URLs on the site's origin, such as the canonical link and the
+// Open Graph image), every `#id` link finds its target, each page has one <h1>, the accessibility
+// basics hold (see a11yProblems), and each page's JavaScript and CSS stay within budget.
 // The engine keeps a size budget for its wasm (scripts/check-wasm-size.sh); this is the site's.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { gzipSync } from "node:zlib";
+import { outDirOf, parseBuild } from "../src/lib/build.ts";
 import { siteOrigin } from "../src/lib/site.ts";
 
 /** Gzipped bytes a page may load, summed over its files. */
 const budget = { js: 60 * 1024, css: 24 * 1024 };
 
-const root = "dist";
+const root = outDirOf(parseBuild(process.argv.slice(2)));
 
 function htmlFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -78,15 +79,12 @@ function a11yProblems(html: string): string[] {
     const { attrs = "", inner = "" } = m.groups ?? {};
     if (!named(attrs) && textOf(inner) === "") found.push(`has a button with no name: <button${attrs}>`);
   }
-  for (const m of body.matchAll(/<canvas(?<attrs>[^>]*)>/gu)) {
-    const attrs = m.groups?.["attrs"] ?? "";
+  // A canvas or a chart host (data-chart) must be named, or hidden when another says the same.
+  for (const m of body.matchAll(/<(?:canvas(?<c>[^>]*)|[a-z]+(?<h>[^>]*\sdata-chart="[^"]*"[^>]*))>/gu)) {
+    const attrs = m.groups?.["c"] ?? m.groups?.["h"] ?? "";
     if (!named(attrs) && !attrs.includes('aria-hidden="true"')) {
-      found.push(`has a <canvas> neither named nor hidden: <canvas${attrs}>`);
+      found.push(`has a canvas or chart host neither named nor hidden: ${attrs.trim()}`);
     }
-  }
-  for (const m of body.matchAll(/<[a-z]+(?<attrs>[^>]*\sdata-chart="[^"]*"[^>]*)>/gu)) {
-    const attrs = m.groups?.["attrs"] ?? "";
-    if (!named(attrs)) found.push(`has a chart host with no name: ${attrs.trim()}`);
   }
   for (const m of body.matchAll(/<(?:input|select|textarea)(?<attrs>[^>]*)>/gu)) {
     const attrs = m.groups?.["attrs"] ?? "";
@@ -153,7 +151,7 @@ for (const page of pages) {
 }
 
 if (problems.length > 0) {
-  for (const problem of problems) console.error(`dist: ${problem}`);
+  for (const problem of problems) console.error(`${root}: ${problem}`);
   process.exit(1);
 }
-console.log(`dist: ${pages.length} pages ok`);
+console.log(`${root}: ${pages.length} pages ok`);
