@@ -53,6 +53,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm build
+      - run: pnpm build:soon
 
   # Every pull request's commit subjects follow Conventional Commits and the prose rules.
   commits:

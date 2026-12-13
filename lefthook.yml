@@ -27,4 +27,4 @@ pre-push:
     - name: check
       run: pnpm check
     - name: build
-      run: pnpm build
+      run: pnpm build && pnpm build:soon
