@@ -4,9 +4,11 @@ Status: **draft**. This is the exact syntax of the language described in
 [LANGUAGE.md](LANGUAGE.md). Where the two disagree, this file decides the syntax and
 LANGUAGE.md decides the meaning, and the disagreement is a bug to fix in one of them.
 
-A hand-written recursive-descent parser can follow this grammar looking at most two tokens ahead. The
-second token is needed only to tell `name = …` and `name: …` from an expression that starts with a
-name (§4). §5 lists the rules that need names and types, which the type checker enforces.
+The parser is hand-written recursive descent ([ADR 0015](adr/0015-hand-written-parser.md)) and
+follows this grammar looking at most two tokens ahead. The second token is needed only to tell
+`name = …` and `name: …` from an expression that starts with a name (§4). §5 lists the rules that
+need names and types, which the type checker enforces. §7 gives the limits on a script's size and
+nesting, and how the parser recovers from an error.
 
 ## 1. Notation
 
@@ -26,20 +28,21 @@ IDENT                 a token from §2, in capitals
 ## 2. Tokens
 
 Source is UTF-8. Names, keywords and numbers are ASCII; text and comments may hold any character.
+A byte order mark (U+FEFF) at the very start is skipped.
 
 ### Spaces, comments and line ends
 
 - Spaces and tabs separate tokens and are otherwise ignored.
 - `//` starts a comment that runs to the end of the line.
 - A line end is LF or CRLF. A run of line ends, including blank and comment-only lines between
-  them, is one `NL` token.
+  them, is one `NL` token. A CR on its own is an error (§7).
 
 The lexer drops an `NL`:
 
 1. at the start of the file;
 2. inside `( )` and `[ ]`, at any depth;
-3. after a token that can't end a statement: `,` `(` `[` `{` `=` `:` `+` `-` `*` `/` `mod` `??` `==`
-   `!=` `<` `<=` `>` `>=` `is` `and` `or` `not` `then` `else` `..` `..=`;
+3. after a token that can't end a statement: `,` `(` `[` `{` `=` `+=` `-=` `*=` `/=` `:` `+` `-` `*` `/`
+   `mod` `??` `==` `!=` `<` `<=` `>` `>=` `is` `and` `or` `not` `then` `else` `..` `..=`;
 4. before a token that can't start a statement: `}` `then` `else` `and` `or`.
 
 Rule 3 lets a long expression break after an operator or a comma. Rule 4 lets it break before
@@ -63,7 +66,11 @@ if then else when on for in and or not is mod na true false
 ```
 
 These words have a meaning only where the grammar names them, and are ordinary names elsewhere:
-`chart` `pane` `tick` `close` `from` `step`.
+`chartscript` `chart` `pane` `tick` `close` `every` `bar` `from` `to` `step`.
+
+After `.`, the lexer reads any word as an `IDENT`, keywords included. So a function that a library
+exports stays callable as `lv.select(…)` from a script whose language version made `select` a
+keyword.
 
 ### Numbers and unit literals
 
@@ -87,10 +94,15 @@ decides by what it read:
 | `%` | `PERCENT` |
 | `R` | `RISK` |
 | `m` `h` `d` `w` `mo`, after a number with no `.` or exponent | `TIMEFRAME` |
-| anything else | An error. `1.5h` gets "timeframes are whole numbers: write 90m", and `5mod` gets "put a space before `mod`" |
+| anything else | An error. `1.5h` gets "timeframes are whole numbers; write `90m`", and `5mod` gets "put a space before `mod`" |
 
 `10_000` is ten thousand. A `_` must sit between two digits: `1__0` and `1_` are errors, and `_1` is a
 name. A `%` that doesn't follow a number is an error that suggests `mod`.
+
+A `NUMBER` is the 64-bit floating-point number nearest its decimal value, and a `PERCENT` the one
+nearest a hundredth of it, rounded once. A literal whose value rounds past the largest number is an
+error: "this number is too large; the largest is about 1.8e308". For a `PERCENT` the value is the
+hundredth, so `1e309%` is fine ([ADR 0013](adr/0013-bit-identical-numbers.md)).
 
 ### Versions
 
@@ -103,6 +115,16 @@ VERSION_RANGE = digits "." ( "x" | digits ( "." ( "x" | digits ) )? )
 
 The lexer reads a `VERSION` when the previous token is `version`, and a `VERSION_RANGE` when the
 previous two are `use` and a `TEXT`. Anywhere else, `1.10` is the number 1.1.
+
+```
+LANGUAGE_VERSION = "1"…"9" digit*
+```
+
+`LANGUAGE_VERSION` is the version of the language on the script's first line (§3), not a library's
+`VERSION`. The lexer reads one only after `chartscript` as the script's first word. Anything else
+there, up to a comment or the line end, is an error: `0`, `01`, `1_0`, `2.0` and `1 indicator` all
+are. LANGUAGE.md §2 gives the errors for a version line that's wrong or missing
+([ADR 0016](adr/0016-language-version-line.md)).
 
 ### Text
 
@@ -118,7 +140,8 @@ interpolation = "{" expr ( ":" digits )? "}"
 - For an interpolation, the lexer takes everything up to the next `}`, which can't contain `"`, `{` or
   a line end. If that ends in `:` and digits outside any parentheses, they set the decimals. The parser
   then reads the rest as an `expr`. So `{close:2}` is `close` with two decimals, and
-  `{f(a: 1):2}` is `f(a: 1)` with two.
+  `{f(a: 1):2}` is `f(a: 1)` with two. At most 20 decimals: `{close:21}` is an error, "a number
+  prints with at most 20 decimals" ([ADR 0013](adr/0013-bit-identical-numbers.md)).
 
 ### Colours
 
@@ -132,13 +155,14 @@ Six digits are red, green and blue; eight add opacity. Theme roles such as `up` 
 ### Symbols
 
 ```
-( ) [ ] { } , : . = == != < <= > >= + - * / ?? .. ..=
+( ) [ ] { } , : . = += -= *= /= == != < <= > >= + - * / ?? .. ..=
 ```
 
 ## 3. Scripts
 
 ```
-script         = run_script | library_script
+script         = version_line ( run_script | library_script )
+version_line   = "chartscript" LANGUAGE_VERSION NL     // the same in every language version
 
 run_script     = run_header uses ( NL top_item )* NL? EOF
 run_header     = "indicator" TEXT placement?
@@ -160,7 +184,10 @@ params         = param ( "," param )* ","?
 param          = IDENT ( ":" IDENT )?             // the type: number, bool, text, color …
 ```
 
-So `use` comes first, `input`, `group` and `fn` only at the top level, and `export` only in a library.
+So the version line comes first, then the header, then `use`. `input`, `group` and `fn` come only at
+the top level, and `export` only in a library. Blank lines and comments may come before the version
+line, because the lexer drops an `NL` at the start of the file.
+
 A parameter's type is inferred when it isn't written, and a list parameter is always inferred.
 
 ## 4. Statements and expressions
@@ -177,7 +204,7 @@ statement   = let_decl
             | name_stmt
 
 input_decl  = "input" IDENT "=" expr input_limit? TEXT
-input_limit = "in" range ( "step" expr )?
+input_limit = "from" expr "to" expr ( "step" expr )?
             | "step" expr
             | "from" "[" expr ( "," expr )* ","? "]"
 group_decl  = "group" TEXT "{" ( input_decl ( NL input_decl )* )? "}"
@@ -186,25 +213,27 @@ let_decl    = "let" IDENT "=" expr
 state_decl  = "state" IDENT "=" expr
 
 if_stmt     = "if" expr block ( "else" ( if_stmt | block ) )?
-when_stmt   = "when" expr ( "on" ( "tick" | "close" ) )? block
+when_stmt   = "when" expr when_timing? block
+when_timing = "on" ( "tick" | "close" | "every" ( "bar" | "tick" ) )
 for_stmt    = "for" IDENT "in" expr ( ( ".." | "..=" ) expr )? block
 return_stmt = "return" expr
-name_stmt   = postfix ( "=" expr )?
+name_stmt   = postfix ( assign_op expr )?
+assign_op   = "=" | "+=" | "-=" | "*=" | "/="
 
 block       = "{" ( statement ( NL statement )* )? "}"
-range       = expr ( ".." | "..=" ) expr
 ```
 
 - **The first token picks the statement.** A keyword picks its rule, and anything else is a
   `name_stmt`.
-- **A `name_stmt` is an assignment or a call.** With `=`, the left side must be a plain name:
-  `peak = high`. Without, it must end in a call: `plot(r, "RSI")` or `pivots.push(high)`.
+- **A `name_stmt` is an assignment or a call.** With `=` or a compound operator such as `+=`, the
+  left side must be a plain name: `peak = high`, `total += x`. Without, it must end in a call:
+  `plot(r, "RSI")` or `pivots.push(high)`.
 - **An `if` condition ends at `{`**, because no expression contains `{`. An `if` at the start of a
   statement is always an `if` statement.
 - **`for` reads an expression, then checks for `..` or `..=`.** With one, it loops over a range;
   without, over a list.
-- **The default of an `input` ends at `in`, `step`, `from` or its label**, because none of them can
-  continue an expression.
+- **The default of an `input` ends at `step`, `from` or its label**, and the lower bound at `to`,
+  because none of them can continue an expression. After `from`, a `[` starts a list of choices.
 
 ### Expressions
 
@@ -252,41 +281,86 @@ The type checker enforces these. The section numbers point into LANGUAGE.md.
 - `state` is allowed at the top level of a script or of a function body, and not inside `if`, `when`
   or `for`. A `state` that only exists on some bars would start at an unpredictable bar.
 - `return` is only allowed in a function body.
-- Outputs (`plot`, `hline`, `fill`, `paint_candles`, `paint_background`, `show`) are only allowed at
-  the top level of a script, outside every block. The titles of `plot` and `hline` are literal text,
-  and no two match.
+- `when` is only allowed at the top level of a script, because each one remembers its condition from
+  the bar before ([ADR 0002](adr/0002-when-fires-on-the-change.md)).
+- Outputs (`plot`, `hline`, `fill`, `marker`, `paint_candles`, `paint_background`, `show`) are only
+  allowed at the top level of a script, outside every block. The titles of `plot`, `hline` and
+  `marker` are literal text, and no two match.
 - A function can't call outputs or effects. Its caller does that with what it returns.
 - Libraries that use each other can't form a cycle.
 
 **Names (§4, §6, §9)**
 - A name is declared once per scope, inner scopes can't hide outer names, and built-in names can't be
   declared again. Inputs and functions share the top-level scope.
-- Only names declared with `let` or `state` can be assigned.
+- The constants in [BUILTINS.md](BUILTINS.md) §3 are the exception. A script may declare one of
+  their names, but not as a value of the constant's own type. Where a place expects that type, the
+  constant wins. Elsewhere the script's own name wins if it declares one, and the constant otherwise
+  ([ADR 0004](adr/0004-constants-by-expected-type.md)).
+- Only names declared with `let` or `state` can be assigned, and a name holding a list can't be.
+- `push`, `set`, `remove` and `clear` only change a list declared with `let` or `state`, and not
+  inside a `for` over that same list, at any depth. A constant place in `at`, `set` or `remove`
+  must be a whole number, 0 or more ([ADR 0017](adr/0017-removing-and-replacing-list-items.md)).
+- A bare read of a `state` that comes before the first statement assigning it, in source order, is an
+  error that suggests `x[1]` ([ADR 0003](adr/0003-state-reads-before-assignment.md)).
 - A function reads its parameters, inputs and built-ins only, and can't call itself, directly or
   through other functions.
 
 **Arguments (§7)**
 - Positional arguments come before named ones, and each name appears once.
+- `fade`'s opacity and `mix`'s share are constants.
+- `record(…)` takes one or more arguments, all named ([ADR 0007](adr/0007-record-values.md)).
+- In a script that starts `in pane`, every `label` passes `at:`.
 
 **History and data (§3, §5, §10)**
-- In `x[n]`, an `n` that's a constant, such as `-1`, must be 0 or more. A computed `n` below 0 gives
-  `na` when the script runs.
-- `x[n]` isn't allowed on a list, or on a name declared inside a block.
-- Lengths, `capacity` and `occurrence` are constants: literals, inputs, or arithmetic on them
-  ([BUILTINS.md](BUILTINS.md) §2).
-- The first argument of `bars` and `intrabars`, and the `symbol:` argument, must be a literal or an
-  input.
+- In `x[n]`, an `n` that's a constant must be a whole number, 0 or more: `x[-1]` and `x[1.5]` are
+  errors. A computed `n` is rounded down when the script runs, and one that is `na` or below 0
+  gives the type's empty value.
+- `x[n]` isn't allowed on a list, on a name declared inside an `if`, `when` or `for` block, or on a
+  type with no history: `dash`, `kind`, `shape`, `place`, `timeframe`, `fraction`, `risk`, `symbol`
+  ([ADR 0005](adr/0005-values-of-every-type.md)).
+- On the first bar, `x[n]` on a `state` is its initial value, for any `n`.
+- Lengths, `capacity`, `occurrence` and `offset:` are constants: literals, inputs, or arithmetic on
+  them. Each length is a whole number in its range, from 1 to 10,000 for most, and an input passed
+  as one can't have a `from … to` outside that range ([BUILTINS.md](BUILTINS.md) §2 lists the
+  lengths and their ranges). Inside a function, a parameter is a constant when every call passes
+  one ([ADR 0006](adr/0006-state-and-loops-in-functions.md)).
+- The first argument of `bars`, `new_bar` and `intrabars`, and the `symbol:` argument, must be a
+  literal or an input.
+- History on a value counts the bars of its clock, the chart's or a `bars(…)` call's, and a stateful
+  call steps once per bar of it ([BUILTINS.md](BUILTINS.md) §11).
 - A script reads at most 8 symbols.
 
 **Effects and state (§8, §9)**
-- `alert`, `label`, `enter`, `exit` and `cancel` are only allowed inside `when`.
+- `alert`, `label`, `segment`, `box`, `enter`, `exit` and `cancel` are only allowed inside `when`.
 - A stateful call isn't allowed inside an `if` or `when` block, the branches of an `if` expression, or
-  the right side of `and` or `or`. Their conditions are fine. Inside `for`, it's allowed only when the
-  loop's bounds are literals or inputs. Reading the history of an expression, `(a + b)[1]`, counts as a
-  stateful call, except on the fields of `bars(…)`.
+  the right side of `and` or `or`. The condition of a `when` is fine. So is the condition of the
+  first `if` in a chain, wherever the `if` statement itself may hold one. An `else if` is inside the
+  `else` branch of the `if` before it, so its condition isn't
+  ([ADR 0021](adr/0021-stateful-calls-in-else-if.md)). Inside `for`, a stateful call is allowed
+  only when the loop's bounds are constants. Reading the history of a computed expression, such as
+  `(a + b)[1]`, counts as a stateful call. History on a name doesn't: a bar field, an input, a `let`
+  or `state` declared outside `if`, `when` and `for` blocks, or a field of `bars(…)`. The script keeps
+  that history anyway. History on a function's parameter isn't a stateful call either, but it makes
+  the function stateful, because the call keeps the history of what it passed.
+- A function is stateful when it declares `state`, calls something stateful, reads the history of a
+  computed expression, or reads the history of a parameter.
+
+**Limits** ([ADR 0014](adr/0014-the-vm.md))
+- Functions call each other at most 32 deep.
+- Once every function call is expanded in place, and every loop that holds a stateful call is
+  unrolled, the script has at most 250,000 operations: operators, history reads, calls,
+  assignments and loops.
+- The script's state, history, lists and indicators fit in 32 MiB, counting each text value at
+  1,024 bytes.
+- A record has at most 64 fields, counting those of the records inside it.
+- The colours a script can make, through `fade` and `mix`, number at most 4,096, and a colour can't
+  be mixed from its own history.
 
 **Units (§4)**
-- `RISK` is only allowed as the value of `take:` or `trail:`.
+- `RISK` is only allowed as the value of `take:` or `trail:`, and as the default, bounds, step and
+  choices of an input. Such an input has type `risk`, and its name is only allowed as the value of
+  `take:` or `trail:`, so text can't hold it either, as in `"{reward}"`
+  ([ADR 0020](adr/0020-risk-inputs.md)).
 
 ## 6. Examples
 
@@ -299,7 +373,7 @@ plot(r, "RSI",
             else muted)
 
 if close > open {
-    streak = streak + 1
+    streak = streak[1] + 1
 }
 else {
     streak = 0
@@ -321,3 +395,95 @@ alert("RSI {r:1} on {tf}")
 - The first `for` sees `..` after `0` and loops over a range. The second sees `{` after `pivots` and
   loops over the list.
 - `{r:1}` prints `r` with one decimal.
+
+## 7. Limits and errors
+
+These hold in every script and every language version, and the parser enforces them
+([ADR 0015](adr/0015-hand-written-parser.md)).
+
+### Limits
+
+- **Size.** A script is at most 1,048,576 bytes (1 MiB).
+- **Nesting.** A script nests at most 256 levels. The top level of the script is level 0, and each
+  of these adds one level to what is inside it:
+  - a pair of brackets: `( )`, `[ ]` or `{ }`, which includes a call's arguments, an index, a block
+    and a `{…}` in text;
+  - an `if`, statement or expression, together with all its `else if` branches;
+  - a chain of operators of the same precedence (§4), such as `a + b - c` or `a and b and c`,
+    however long it is, and a comparison;
+  - each `-` or `not` in front of a value.
+
+  `.` and the name after it add nothing. So `f(a + b * c)` reaches level 3: the call's brackets,
+  the `+` chain, then the `*` chain. A 1,000-term sum is one level, and so is an `if` with 1,000
+  `else if` branches. A script that goes past 256 levels is an error at the first token that does.
+
+### Positions
+
+Errors give a line and a column, both counted from 1. A line ends at LF or CRLF. A CR on its own
+is an error and doesn't end the line. Columns count Unicode scalar values, so a tab, an `é` and an
+emoji are one column each.
+
+### Recovery
+
+After a syntax error the parser recovers and reads on, so one pass reports errors in several
+statements. To recover, it applies these rules:
+
+1. A broken statement ends at the next `NL` at its own depth, or at the `}` that closes its block.
+2. A broken argument or index ends at the next `,` or at the bracket that closes it.
+3. A missing token is reported, and the parser goes on as if it were there when the next token could
+   follow it.
+4. A `{` with no `}` runs to the end of the script, and the error points at the `{`.
+
+Before the parser reads, the lexer closes brackets left open, so that a missing `)` ends its own
+statement instead of swallowing the rest of the file:
+
+- An open `(` or `[` is closed before a `}` that closes a `{` outside it, and before a line whose
+  first token is `let`, `state`, `input`, `group`, `fn`, `export`, `use`, `when`, `for` or
+  `return`. None of these can appear inside brackets in a valid script, so valid scripts are
+  unaffected.
+- A `{…}` in text isn't a bracket here. Its closing `}` doesn't close anything else, and a `(` or
+  `[` opened inside it is closed at the end of the `{…}`.
+- To close a bracket, the lexer adds the matching closing bracket, holding no text, right after the
+  last token before the place where it closes. The parser reads it like one the script wrote, and
+  the error points at the opening bracket.
+- Brackets are closed before §2's rules for line ends apply, so the line end before such a `let` is
+  outside the brackets and ends the statement.
+
+### How many errors
+
+- **One per statement.** A statement reports at most one syntax error, whether it comes from the
+  lexer, such as `1.5h`, or from the parser. Later ones in the same statement are dropped, because
+  they usually follow from the first. A statement inside a block is a statement of its own, so each
+  statement in a block can report one. The header, the version line and each `use` count as
+  statements.
+- **100 per script.** A script reports at most 100 errors, syntax and type errors together, in the
+  order they appear in the script. If there are more, a last line says how many: `and 37 more
+  errors`.
+- **No knock-on errors.** The type checker skips the smallest statement that holds a syntax error
+  and checks the rest. A name such a statement declares is still declared, and its uses give no
+  errors of their own.
+
+### Messages
+
+The messages for the common syntax errors, which tests check in full:
+
+| Script | Message |
+|---|---|
+| `plot(r, "RSI"`, then a line starting with `let` | this `(` is never closed; add `)` after `"RSI"` |
+| `x = 2)` | this `)` has no `(` to close; remove it |
+| `let t = if a b else c` | an `if` expression needs `then`; add `then` after `a` |
+| `let t = if a then b` | an `if` expression needs `else`, so it has a value on every bar; add `else` and a value, such as `else na` |
+| `if a = b {` | `=` assigns a value; write `==` to compare |
+| `let in = 3` | `in` is a keyword, so it can't be a name; pick another name |
+| `a < b < c` | comparisons don't chain; write `a < b and b < c` |
+| `x % 2` | `%` only makes fractions such as `25%`; write `x mod 2` for the remainder |
+| `1.5h` | timeframes are whole numbers; write `90m` |
+| `5mod 2` | put a space before `mod` |
+| `x = a +` at the end of the script | expected a value after `+`, found the end of the script |
+| A CR on its own | a line ends with LF or CRLF, not CR alone; save the script with other line ends |
+| 300 nested `(` | this nests more than 256 levels deep; move part of it into a `let` |
+| 300 nested blocks | this nests more than 256 levels deep; move part of it into a function |
+| A 2 MB script | this script is 2000000 bytes, and a script can be at most 1048576 (1 MiB) |
+| A parser bug | the parser stopped here because of a bug in ChartScript; please report it with this script |
+
+LANGUAGE.md §2 gives the messages for the version line.

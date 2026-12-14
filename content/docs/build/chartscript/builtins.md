@@ -17,20 +17,58 @@ enter(side, size:, stop: na)
 - `src` is any number series: `close`, `hl2`, `rsi(close, 14)`.
 - Unless a row says otherwise, an `na` argument gives `na`.
 
-Each indicator gives the same values as AChart's indicator plugin of the same name (`ind.rsi`,
-`ind.ema`). Where TradingView has the same indicator, both give TradingView's values, because traders
-compare the two. Where TradingView's behaviour is unclear or awkward, such as `na` in the middle of a
-series, the rule below is ChartScript's own.
+The indicators of §6 to §10 and `heikin_ashi` are computed by the engine's
+`achart-indicator-maths` crate, which AChart's indicator plugins such as `ind.rsi` use too. Built
+against the same version of it, both give the same values bit for bit
+([ADR 0012](adr/0012-indicator-maths-in-the-engine.md)). This page specifies what that crate
+computes. Where TradingView has the same indicator, ChartScript gives TradingView's values, because
+traders compare the two. Where TradingView's behaviour is unclear or awkward, such as `na` in the
+middle of a series, the rule below is ChartScript's own.
+
+This page describes the newest language version. A built-in added after version 1 says which version
+added it, and one that a later version removed stays listed and says which version removed it
+([ADR 0016](adr/0016-language-version-line.md)).
 
 ## 2. Rules for every built-in
 
-**Stateful calls.** Every built-in in §6 to §10 keeps values from bar to bar, so the placement rules
-for stateful calls apply (LANGUAGE.md §9). The others don't.
+**Stateful calls.** `heikin_ashi` and every built-in in §6 to §10 except `tr()` keep values from bar
+to bar, so the placement rules for stateful calls apply (LANGUAGE.md §9). The others don't. `tr()`
+reads `close[1]` from the bar's own history and keeps nothing of its own, so it is plain
+([ADR 0012](adr/0012-indicator-maths-in-the-engine.md)).
 
-**Lengths are constants.** Every `length`, `left`, `right`, `capacity` and `occurrence` must be a
-literal, an input, or arithmetic on them, because the script reserves memory for the window before
-the first bar. A length is a whole number of 1 or more: `sma(close, 0)` and `sma(close, 2.5)` are
-errors.
+**Lengths are constants.** Every parameter that counts bars must be a literal, an input, or
+arithmetic on them, because the script reserves memory for the window before the first bar. These
+are `length`, `fast`, `slow`, `signal`, `k`, `d`, `smoothing`, `atr_length`, `conversion`, `base`,
+`span_b`, `shift`, `left`, `right`, `capacity`, `occurrence` and `linreg`'s `offset`. Each is a
+whole number from 1 to 10,000, with three exceptions: `occurrence` and `linreg`'s `offset` start
+at 0, and `hma`'s `length` starts at 2 because `hma` takes a `wma` over half of it
+([ADR 0012](adr/0012-indicator-maths-in-the-engine.md)):
+
+```
+Line 3, column 19: `sma` needs `length` from 1 to 10,000; this one is 0
+Line 3, column 19: `sma` needs a whole number for `length`; this one is 2.5
+```
+
+An input passed as one of these gets that range in the settings window. An input passed as several
+gets the range they all accept: one passed to `sma` and `hma` goes from 2 to 10,000. An input with
+its own `from … to` keeps that range, as long as it fits inside the length's. Its default and its
+`step` must be whole numbers too. Each of these is an error at the input:
+
+```
+Line 1, column 7: `length` goes to 20,000, but `sma` on line 3 takes at most 10,000; write `to 10_000`
+Line 1, column 7: `length` starts at 1, but `hma` on line 4 needs at least 2; write `from 2`
+Line 1, column 7: `length` is a length for `sma` on line 3, so its default must be a whole number; this one is 14.5
+Line 1, column 7: `length` is a length for `sma` on line 3, so its `step` must be a whole number; this one is 0.5
+```
+
+Arithmetic on inputs, such as `length * 2` or `length / 2`, is checked when the settings change,
+before the script reserves anything. Settings that make it too small, too large or not a whole
+number are refused:
+
+```
+Line 3, column 19: `sma` needs `length` from 1 to 10,000; these settings make it 20,000
+Line 3, column 19: `sma` needs a whole number for `length`; these settings make it 7.5
+```
 
 **`na` handling** comes in three kinds, named in the tables below:
 
@@ -44,21 +82,35 @@ errors.
 A running value depends on where the data starts, so it matches TradingView only once both have run
 over enough history to settle.
 
-**Determinism.** Every result is the same on every machine. `sqrt`, `log`, `exp` and `pow` use the
-engine's deterministic maths, and a result too large for a number is `na`.
+**Determinism.** Every result is the same on every machine. `sqrt`, `log`, `exp` and `pow` are
+correctly rounded: each gives the number nearest the exact result. A result too large for a number
+is `na`, and so is a maths function with an `na` argument: `pow(na, 0)` and `pow(1, na)` are `na`
+([ADR 0013](adr/0013-bit-identical-numbers.md)).
+
+**Fuel.** A call costs 1 unit of the run's fuel (LANGUAGE.md §8). A Window built-in, and `rising`,
+`falling`, `pivot_high` and `pivot_low`, cost 1 plus the sum of their arguments that count bars:
+`length`, `left`, `right`, `k`, `d`, `conversion`, `base` and `span_b`. `sma(close, 50)` costs 51.
+`intrabar_delta` and `intrabar_high_time` cost 1 plus the number of inner bars. These prices are an
+upper bound fixed with the language version, not a measure of the work. On a `bars` clock a call
+pays its price once for each `tf` bar it steps on ([ADR 0014](adr/0014-the-vm.md)).
 
 **Markets without volume.** `vwap`, `vwma` and `mfi` need volume. On a market whose source has none,
 the compiler warns, and they give `na`.
 
 ## 3. Constants
 
-These names are built in and can't be declared again.
+These names are built in. A script may still use one for its own value, as long as that value isn't
+of the constant's type: `let line = hl2` is fine, `let up = #00ff00` is an error. Where a place
+expects one of these types, such as `kind:` or the other side of `side == long`, the constant wins
+([ADR 0004](adr/0004-constants-by-expected-type.md)). `all` stays reserved.
 
 | Names | Type |
 |---|---|
 | `up` `down` `accent` `muted` `warning` `paper` | `color`: theme roles. `live` is reserved for the host |
-| `solid` `dashed` `dotted` | `style`: how a line is drawn |
+| `solid` `dashed` `dotted` | `dash`: how a line is drawn |
 | `line` `histogram` `area` `dots` `steps` | `kind`: how a plot is drawn |
+| `circle` `square` `diamond` `plus` `triangle_up` `triangle_down` `arrow_up` `arrow_down` | `shape`: how a marker is drawn |
+| `above` `below` | `place`: where a marker sits |
 | `long` `short` `flat` | `side` |
 | `all` | Only in `exit(all)` |
 
@@ -72,6 +124,7 @@ These names are built in and can't be declared again.
 | `time` | number | When the bar opened, in milliseconds since 1970 UTC |
 | `bar_index` | number | 0 on the first bar, counting up |
 | `is_closed` | bool | `true` in a bar's final pass, `false` on the ticks before it |
+| `heikin_ashi()` | record | Heikin Ashi candle: `open`, `high`, `low`, `close`. `close` is `ohlc4`; `open` is the middle of the previous Heikin Ashi open and close, and on the first bar `(open + close) / 2`; `high` and `low` are the extremes of the bar's `high` or `low` and the Heikin Ashi open and close. Stateful |
 
 ## 5. Maths
 
@@ -80,14 +133,24 @@ All plain.
 | Signature | Returns |
 |---|---|
 | `abs(x)` | number |
-| `min(a, b, …)` `max(a, b, …)` | The smallest or largest of two or more numbers |
-| `round(x, digits: 0)` | Rounded half away from zero: `round(2.5)` is 3 |
+| `min(a, b, …)` `max(a, b, …)` | The smallest or largest of two or more numbers, `na` if any is `na` |
+| `round(x, digits: 0)` | The decimal with `digits` places nearest `x`, half away from zero: `round(2.5)` is 3 |
 | `floor(x)` `ceil(x)` | number |
 | `sqrt(x)` | `na` below 0 |
 | `pow(x, y)` | number |
 | `log(x)` | Natural logarithm, `na` at 0 or below |
 | `exp(x)` | number |
 | `clamp(x, low, high)` | `x` kept between `low` and `high` |
+
+`round` works from the exact value of `x`, so `round(1.005, 2)` is 1: the number written `1.005` is
+slightly below it. A `digits` that isn't a whole number from 0 to 20 gives `na`.
+
+**Colours**, also plain:
+
+| Signature | Returns |
+|---|---|
+| `fade(color, opacity)` | `color` at that opacity, a constant fraction: `fade(up, 40%)`. A theme role stays a role, so a restyled theme carries through |
+| `mix(a, b, share)` | `share` of the way from colour `a` to `b`, mixed in OKLCH: `mix(down, up, 50%)`. `share` is a constant fraction from 0% to 100%, so each mix is one settings entry |
 
 ## 6. Averages
 
@@ -152,7 +215,8 @@ volume so far in the period is 0, it's `na`.
 - **`supertrend`:** two bands `factor × atr(atr_length)` above and below `hl2`. The lower band only
   moves up and the upper band only moves down while `close` stays inside them. `side` turns `short`
   when `close` falls below the lower band and `long` when it rises above the upper one, and `line` is
-  the band on the losing side. `side` is `flat` and `line` is `na` until the ATR has a value.
+  the lower band while `long` and the upper band while `short`. `side` is `flat` and `line` is `na`
+  until the ATR has a value, and then starts `short`, as TradingView's does.
 - **`ichimoku`:** `conversion` and `base` are the middle of the highest high and lowest low over their
   lengths. `span_a` is the middle of those two, `span_b` the middle over `span_b` bars, and `lagging`
   is `close`. TradingView draws the spans `shift − 1` bars ahead and `lagging` `shift − 1` bars back:
@@ -165,8 +229,9 @@ volume so far in the period is 0, it's `na`.
 | `highest(src, length)` `lowest(src, length)` | Window | Largest or smallest of the last `length` values |
 | `sum(src, length)` | Window | Sum of the last `length` values |
 | `change(src, length: 1)` | Window | `src − src[length]` |
+| `linreg(src, length, offset: 0)` | Window | The least-squares line through the last `length` values, read `offset` bars back from this one |
 | `bars_since(cond)` | Running | Bars since `cond` was last `true`, 0 on a bar where it's true. `na` until it has been true once |
-| `value_when(cond, src, occurrence: 0)` | Running | `src` on the most recent bar where `cond` was `true`, this bar included. `occurrence: 1` gives the one before. `na` until there are enough |
+| `value_when(cond, src, occurrence: 0)` | Running | `src` on the most recent bar where `cond` was `true`, this bar included. `occurrence: 1` gives the one before. The type's empty value until there are enough. `src` can be a record, to keep several values from the same bar |
 
 ## 10. Events
 
@@ -184,7 +249,7 @@ All give `false`, never `na`, when a value they compare is `na`.
 
 A pivot is confirmed `right` bars after it happened, so that's the bar where `pivot_high` is `true`.
 An equal value on either side means no pivot. Label the pivot itself with
-`label("PH", bars_ago: 5, price: high[5])`.
+`label("PH", offset: -5, at: high[5])`.
 
 ## 11. Other timeframes and markets
 
@@ -193,6 +258,7 @@ An equal value on either side means no pivot. Label the pivot itself with
 | Signature | Returns |
 |---|---|
 | `bars(tf, symbol: s, forming: false)` | A record `open` `high` `low` `close` `volume` `time`. `tf` is the chart's timeframe or higher |
+| `new_bar(tf, symbol: s, forming: false)` | `true` on a chart bar where `bars` with the same arguments gives a different `tf` bar than on the chart bar before, and on the first chart bar where it gives one |
 | `intrabars(tf)` | A list of records with the same fields, one for each `tf` bar inside this chart bar. `tf` is lower than the chart's |
 | `intrabar_delta(tf)` | Volume of the inner bars that closed higher than they opened, minus that of those that closed lower |
 | `intrabar_high_time(tf)` | `time` of the inner bar that made the chart bar's high |
@@ -204,9 +270,62 @@ An equal value on either side means no pivot. Label the pivot itself with
   hour. Neither looks ahead.
 - **History on `bars` counts `tf` bars:** `bars(1d).close[1]` is the close of the daily bar before.
   These fields don't count as stateful, because the engine supplies them as an input of their own
-  (LANGUAGE.md §12).
+  (LANGUAGE.md §12). Neither does `new_bar`.
+- **A timeframe below the chart's** in `bars` or `new_bar`, or at or above it in `intrabars`,
+  `intrabar_delta` or `intrabar_high_time`, can't be checked until the script runs, because the user
+  picks the chart and the inputs. The script then stops with an error, naming the input when `tf`
+  comes from one, and draws nothing until the input or the chart changes.
 - **`intrabars`** holds at most 1,440 inner bars per chart bar. On the open bar it holds the ones closed
   so far.
+
+### Clocks
+
+Built-ins step on `tf` bars too ([ADR 0019](adr/0019-built-ins-on-another-timeframe.md)). Every
+series value has a **clock**: the chart's bars, or the bars of one `bars(…)` call. History on a
+value counts the bars of its clock, and a stateful call steps once per bar of the clock it's on.
+So `sma(bars(1d).close, 20)` is the mean of the last 20 daily closes, and an `ema` of the same
+field updates when a new daily bar arrives and holds its value on the chart bars in between.
+
+A value is on the clock of a `bars(…)` call when it's one of these:
+
+- A field of that call. Two `bars` calls share a clock when their `tf`, `symbol:` and `forming:` are
+  written the same: the same input name or equal literals.
+- Arithmetic, a comparison, `??`, an `if` expression, a plain built-in or a `record(…)` whose parts
+  are on that clock, apart from constants.
+- A call of a function or a stateful built-in, other than those below that read the chart bar,
+  when at least one argument is on that clock, the rest are constants, and the body reads no bar
+  field of the chart. The function's whole body then
+  runs on that clock, and its `state` carries from one `tf` bar to the next.
+- A `let` whose every assigned value is on that clock or constant, as are the conditions of the
+  `if` blocks and the bounds of the loops around each assignment.
+
+A constant here is a literal, an input, or arithmetic on them. An input whose default is a series,
+such as `close`, isn't one: it's a chart column, on the chart's clock.
+
+Everything else is on the chart's clock. That includes a bar field such as `close`, a `state` at
+the top level, and a value that mixes two clocks: `sma(close - htf.close, 20)` averages over 20
+chart bars. It also includes these built-ins, which read the chart bar themselves: `tr`, `atr`,
+`adx`, `stoch`, `mfi`, `keltner`, `donchian`, `supertrend`, `ichimoku`, `heikin_ashi`, `vwma` and
+`vwap`. Of these, `keltner`, `vwma` and `vwap` take a source, and give a warning when it's on a
+`bars` clock.
+
+The code on a `bars` clock runs once for every `tf` bar that arrived since the last closed chart
+bar, oldest first, before the rest of the chart bar's run. Its fuel counts towards that run: with
+`k` arrived `tf` bars it costs `k` times what one pass costs. With `forming: true`, it runs once
+more on each chart bar for the forming `tf` bar, starting again from what the last complete one
+left, as a tick starts again from the last closed bar, and pays for that pass too. When the
+compiler can't bound a history read and keeps 5,000 bars (LANGUAGE.md §9), a value on a `bars`
+clock keeps 5,000 of its `tf` bars.
+
+Two things to watch for, both with a warning:
+
+- **History on two clocks in one expression.** With `ma` on the daily clock,
+  `close > ma and close[1] <= ma[1]` compares the chart bar before with the daily bar before. Write
+  `crossover(close, ma)`, which steps on chart bars, to find a cross on the chart.
+- **A `bool` on a `bars` clock holds for the whole `tf` bar.** `crossover(htf.close, ma)` stays
+  `true` on every chart bar until the next `tf` bar arrives, so a `marker` of it repeats on each of
+  them. Add `and new_bar(…)`, with the same arguments as the `bars` call, to keep only the chart bar
+  where the `tf` bar arrived.
 
 ## 12. Lists
 
@@ -217,12 +336,36 @@ A list keeps its items between bars only when it's declared with `state`.
 | `list(capacity: n)` | A new empty list with room for `n` items, at most 10,000 |
 | `xs.push(item)` | Adds `item` as the newest. When the list is full, the oldest drops out |
 | `xs.at(i)` | The item `i` places back from the newest, starting at 0 |
+| `xs.set(i, item)` | Replaces the item `i` places back with `item` |
+| `xs.remove(i)` | Removes the item `i` places back. The older items move up one place |
 | `xs.size()` | How many items it holds |
 | `xs.clear()` | Removes every item |
 
-`at` past the end gives `na` in a list of numbers. In a list of anything else it stops the script with
-an error naming the line, so check `size()` first. `for item in xs` visits the items newest first, and
-so does `intrabars`.
+A computed place is rounded down, so `xs.at(xs.size() / 2)` is the middle item. One that is `na`,
+below 0 or past the oldest item gives the type's empty value in `at` and does nothing in `set` and
+`remove`. A constant place that is negative or not a whole number is a compile error. The empty
+value is `na` for numbers, and each field's empty value for a record (LANGUAGE.md §5).
+`for item in xs` visits the items newest first, and so does `intrabars`.
+
+`push`, `set`, `remove` and `clear` give no value, so each is a statement of its own. They only
+change a list declared with `let` or `state`, and not inside a `for` over that same list. A list
+can't be assigned after its declaration. `let copy = xs` copies the items into a new list with the
+same capacity. Each call costs 1 unit of fuel. On a list of records, `push`, `at`, `set` and each
+pass of a `for` cost 1 more for each field, and on any list `remove` and a copy cost 1 more for each
+value they move, items times fields. A `state` list that a tick changed is copied back at the start
+of the next run, for 1 unit per value ([ADR 0014](adr/0014-the-vm.md)). To remove several items,
+loop over the places from the oldest, so a removal doesn't move the items still to check
+([ADR 0017](adr/0017-removing-and-replacing-list-items.md)):
+
+```chartscript
+let count = blocks.size()
+for n in 0..count {
+    let i = count - 1 - n
+    if close < blocks.at(i).bottom {
+        blocks.remove(i)
+    }
+}
+```
 
 ## 13. Output
 
@@ -231,39 +374,60 @@ fixed entry in the settings window.
 
 | Signature | Draws |
 |---|---|
-| `plot(value, title, color: accent, width: 1, kind: line, style: solid, offset: 0)` | A series |
-| `hline(price, title, color: muted, style: dashed)` | A horizontal line at a constant price |
+| `plot(value, title, color: accent, width: 1, kind: line, dash: solid, offset: 0)` | A series |
+| `hline(price, title, color: muted, dash: dashed)` | A horizontal line at a constant price |
+| `marker(cond, title, shape: circle, place: above, at: na, color: accent, text: "", offset: 0)` | A shape on each bar where `cond` is true |
 | `fill(a, b, color: accent, opacity: 10%)` | The area between two series |
 | `paint_candles(color)` | This script's candle colour layer |
 | `paint_background(color, opacity: 8%)` | This script's background layer |
 | `show(row, column, value, color: na)` | One cell of the readout table |
 
-- The `title` of a `plot` or `hline` is literal text and names its entry in the settings window. No two
-  match.
+- The `title` of a `plot`, `hline` or `marker` is literal text and names its entry in the settings
+  window. No two match.
 - `fill`, `paint_candles` and `paint_background` get entries named after the script, numbered when
   there are several.
 - A `plot` draws a gap where `value` or `color` is `na`.
 - `offset: 25` draws each value 25 bars to the right, and a negative offset to the left. The values
-  stay on their own bar for the script and for history.
+  stay on their own bar for the script and for history. An offset is a constant.
+- A `marker` sits above the bar's high or below its low on the chart, or at the top or bottom of a
+  pane, as `place:` says. A number in `at:` puts it at that value instead. `text:` is a few
+  characters shown beside the shape. Markers fire nothing; alerts go in `when`.
 - `fill` takes any two number series. Its colour can change from bar to bar, and `na` leaves a gap.
 - A `paint_candles` colour of `na` lets the layer below show through.
 - `show` takes text for `row` and `column`, and a number, text or bool for `value`.
 
 ## 14. Effects
 
-Only allowed inside `when`, and each fires at most once per bar (LANGUAGE.md §8).
+Only allowed inside `when`. Each `alert`, `enter`, `exit` and `cancel` statement fires at most once
+per bar, and a `label`, `segment` or `box` each time it runs (LANGUAGE.md §8).
 
 | Signature | Does |
 |---|---|
 | `alert(message)` | Sends an alert through the user's alert settings |
-| `label(text, bars_ago: 0, price: close, color: accent)` | Puts a label on the chart |
+| `label(text, offset: 0, at: close, color: accent)` | Puts a label on the chart. A pane script must pass `at:` |
+| `segment(from_bar, from, to_bar, to, color: accent, dash: solid, width: 1, key: "")` | Draws a line from value `from` on bar `from_bar` to `to` on `to_bar` |
+| `box(from_bar, top, to_bar, bottom, color: accent, opacity: 15%, key: "")` | Draws a filled box |
 | `enter(side, size:, stop: na, take: na, stop_price: na, take_price: na, trail: na, limit: na)` | Opens a position, or adds to one. Strategies only |
 | `exit(side, size: 100%)` | Closes all or part of the `long` or `short` position, or both with `exit(all)`. Strategies only |
 | `cancel()` | Removes this strategy's waiting orders. Strategies only |
 
-**Labels** are drawn over history too, unlike alerts and orders, so a script can mark every past
-signal. They're redrawn when the script runs again, until the user edits one, which turns it into an
-ordinary drawing.
+**Labels, segments and boxes** are drawn over history too, unlike alerts and orders, so a script can
+mark every past signal. They're redrawn when the script runs again, until the user edits one, which
+turns it into an ordinary drawing ([ADR 0009](adr/0009-lines-and-boxes.md)).
+
+- `from_bar` and `to_bar` are `bar_index` values, at most 500 bars after the current bar.
+- A drawing with an `na` coordinate, or a bar more than 500 ahead, isn't drawn, and the compiler
+  can't always tell, so it isn't an error.
+- A drawing with a non-empty `key:` replaces this script's earlier drawing of the same kind with that
+  key, from an earlier bar, an earlier tick or earlier in the same run. A zigzag draws its last leg
+  with `key: "leg"` on each bar until the leg is confirmed. Then it draws the confirmed leg without
+  a key, and its next `key: "leg"` drawing replaces the old one.
+- A script keeps at most 500 labels, 500 segments and 500 boxes. Past that, the oldest of that kind
+  goes. A replaced drawing counts as new, so the first to go are the ones the script stopped
+  redrawing.
+- Drawings made on the open bar roll back the way `state` does. Each run on the open bar, the final
+  pass included, starts from the drawings the last closed bar left, so they follow the latest tick
+  ([ADR 0018](adr/0018-drawings-fire-each-time-they-run.md)).
 
 **`enter`:**
 
@@ -271,9 +435,10 @@ ordinary drawing.
   multiplied or divided by a number, so `25% / 2` is 12.5% of equity. Adding a fraction and a plain
   number is an error.
 - `stop:` and `take:` are distances from the fill price: a price distance such as `atr(14) * 2`, or a
-  fraction of the fill price such as `2%`. `take:` and `trail:` also accept `3R`, which needs a stop in
-  the same call. `stop_price:` and `take_price:` are prices. Each side takes a distance or a price,
-  not both.
+  fraction of the fill price such as `2%`. `atr(14) * 50%` is a price distance, because a fraction
+  times a series is a plain number. `take:` and `trail:` also accept `3R`, or a risk input
+  ([ADR 0020](adr/0020-risk-inputs.md)), which needs a stop in the same call. `stop_price:` and
+  `take_price:` are prices. Each side takes a distance or a price, not both.
 - `limit:` makes it a limit order at that price. Without it, it's a market order.
 - `enter` on the side opposite the position closes the position first. `enter` on the same side is
   ignored unless the header allows more entries with `pyramiding: n`.
@@ -291,7 +456,7 @@ Only in strategies.
 
 Candidates, mostly so more Pine scripts convert:
 
-- Indicators: `linreg`, `correlation`, `percent_rank`, `obv`, `sar`, `williams_r`, `dmi`, `mom`,
+- Indicators: `correlation`, `percent_rank`, `obv`, `sar`, `williams_r`, `dmi`, `mom`,
   `cum`, VWAP bands.
 - Statistics: `variance`, `median`, `percentile`, and the bars back to a high or low
   (`highest_bars`, `lowest_bars`).
@@ -299,8 +464,6 @@ Candidates, mostly so more Pine scripts convert:
 - Time: hour, day of week, session open and close.
 - The chart: its timeframe and the market's tick size.
 - `last_valid(x)`, the most recent value of `x` that wasn't `na`.
-- Colours: changing opacity, and a gradient between two colours.
-- Drawings: lines and boxes, for support and resistance or order blocks.
 - Text: formatting and joining beyond interpolation.
 
-Each indicator added needs an indicator plugin that gives the same values.
+Each indicator added needs a kernel in `achart-indicator-maths`.
