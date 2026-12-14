@@ -1,8 +1,8 @@
 # ChartScript: language draft
 
 Status: **draft**. Nothing is implemented. Three decisions are settled: English
-`if … then … else`, braces for blocks, and `when` for events. Everything else here is a proposal.
-§13 records the questions answered since the first draft.
+`if … then … else`, braces for blocks, and `when` for events. The
+[decision records](adr/README.md) settle others, and the rest is a proposal. §13 records the questions answered since the first draft.
 
 ChartScript is a language for indicators, alerts and strategies, made for AChart. A script runs
 once per bar, like TradingView's Pine Script, and becomes an ordinary node in the engine's dataflow
@@ -23,15 +23,59 @@ graph. The engine terms (node, port, edge, sink, fuel) are defined in its
 
 ## 2. A script's shape
 
-A script is a header and a body:
+A script is a version line, a header and a body:
 
 ```chartscript
+chartscript 1
 indicator "RSI signal" in pane
 
-input length = 14 in 2..=200 "Length"
+input length = 14 from 2 to 200 "Length"
 let r = rsi(close, length)
 plot(r, "RSI")
 ```
+
+**The version line.** A script starts with `chartscript` and the version of the language it's
+written for, a whole number. Blank lines and comments may come before it. Every app that supports
+version N compiles a version N script the same way, with the same outputs, so a script copied
+anywhere keeps working ([ADR 0016](adr/0016-language-version-line.md)). A version the app supports
+compiles under that version's rules. When a newer one exists, the editor offers to upgrade the
+script and shows the change first. It never upgrades on its own. Any other first line is an error,
+and the script's text is kept as it is:
+
+| First line | Message |
+|---|---|
+| `chartscript 3` in an app that supports 1 to 2 | this script is written for ChartScript 3, and this app supports ChartScript 1 to 2; update the app to run it |
+| `chartscript 2` in an app that supports only 1 | this script is written for ChartScript 2, and this app supports only ChartScript 1; update the app to run it |
+| `chartscript 2.0` | the ChartScript version is a whole number from 1; write `chartscript 2` |
+| `chartscript v1`, `chartscript` or `chartscript 0` | the ChartScript version is a whole number from 1; write `chartscript 1` |
+| `chartscript 1 indicator "x"` | the version line holds only the version; start a new line after `chartscript 1` |
+| `Chartscript 1` | write `chartscript` in lower case: `chartscript 1` |
+| Anything else, such as `indicator "x"` | a script starts with the ChartScript version it's written for; add `chartscript 1` as its first line |
+
+The version is what follows `chartscript` up to the next space, tab, comment or line end. Each
+error points at the part of the line that's wrong, or at the first token when the line is missing,
+and has a fix that edits only the version line:
+
+- A wrong version that is digits and `_`, with an optional `.` and more digits, keeps the whole
+  number before the `.`, without `_` or leading zeros: `2.0` and `02` become `2`, and `1_0` becomes
+  `10`. Any other version, or one that comes to 0, as in `v1`, `-1`, `1a` or `0`, becomes the newest
+  version the app supports. That is `1` in the messages above.
+- Code after the version gets a line end before it, in the same fix when the version is wrong too.
+- A missing line is inserted at the start of the file, after a byte order mark, with the line end
+  the script already uses (LF if it has none). So it comes before any comments at the top.
+
+The rest of a script without a version line is still read with the newest rules, so its other
+errors are reported too.
+
+A released version never changes, and every change to the language comes in a new one. These docs
+describe the newest version. At each release that ships a new version, the docs are tagged
+`language-N`, and the table links the tag. Each version and what it changed:
+
+| Version | Docs | Changes |
+|---|---|---|
+| 1 | Tagged `language-1` at the release (#50) | The language as these docs describe it when the first compiler is released (#50). Until then, version 1 may still change |
+
+**The header** says what kind of script it is:
 
 | Header | Is | Options |
 |---|---|---|
@@ -46,24 +90,27 @@ A library has no inputs, outputs or effects. It only defines functions with `exp
 **Bars and ticks.** The script runs once per bar, oldest first. On a live chart the newest bar is still
 open, and every price update to it is a **tick**. On each tick the script runs again on that bar.
 
-**Rollback.** Each run on the open bar starts from the `state` values the last closed bar left, so
-changes on the open bar don't pile up tick after tick. When the bar closes, the script runs one final
+**Rollback.** Each run on the open bar starts from the `state` values and the drawings the last
+closed bar left, so changes on the open bar don't pile up tick after tick. When the bar closes, the script runs one final
 time on its final values, and only then do those `state` values carry over to the next bar.
 
-**Effects** are what a script does outside itself: `alert`, `label`, `enter`, `exit` and `cancel`. Only
-`when` blocks may contain them (§8). Each effect statement fires at most once per bar. Alerts and orders only
-fire for bars that arrive after the script was added. Running over history on load, or again after the data
-behind a bar was revised, draws plots and labels but fires no alerts or orders.
+**Effects** are what a script does outside itself: `alert`, `label`, `segment`, `box`, `enter`, `exit`
+and `cancel`. Only `when` blocks may contain them (§8). An alert or order statement fires at most
+once per bar. A drawing statement draws each time it runs. Alerts and orders only fire for bars
+that arrive after the script was added. Running over history on load, or again after the data
+behind a bar was revised, draws plots, markers, labels, segments and boxes but fires no alerts or
+orders.
 
 **No look-ahead.** These rules keep a backtest to what live trading would have known:
 
-- `x[n]` needs `n ≥ 0`. A negative index is a compile error, or `na` when `n` is computed.
+- `x[n]` needs `n ≥ 0`. A negative index is a compile error, or the type's empty value when `n` is
+  computed. A constant index must also be a whole number: `x[1.5]` is an error too.
 - `bars(4h)` on a 1-hour chart gives, for each chart bar, the newest 4-hour bar that closed at or before
   that chart bar closed. Another symbol's bars line up by the same rule.
 - `intrabars(1m)` on a 1-hour chart gives the one-minute bars inside the chart bar. On the open bar it
   holds only the ones that have closed so far.
-- `when` waits for the bar to close unless it says `on tick` (§8), so backtests and live trading fire
-  on the same bars.
+- `when` waits for the bar to close unless it says `on tick` or `on every tick` (§8), so backtests and
+  live trading fire on the same bars.
 - In a backtest, a market order placed when a bar closes fills at the next bar's open, plus slippage.
 
 ## 4. Words and literals
@@ -76,10 +123,11 @@ The exact syntax, token by token, is in [GRAMMAR.md](GRAMMAR.md).
 - Names are letters, digits and `_`, starting with a letter: `fast_len`, `ema2`.
 - Numbers: `14`, `0.5`, `10_000`, `1.5e3`.
 - Text: `"RSI {length}"`. Braces put a value into the text, and `{close:2}` gives two decimals.
-  Numbers print the same on every machine: shortest exact form, no locale. Write `{{` for a brace.
+  Numbers print the same on every machine, with no locale: the shortest form that reads back as the
+  same number ([ADR 0013](adr/0013-bit-identical-numbers.md)). Write `{{` for a brace.
 - Colours: theme roles (`up`, `down`, `accent`, `muted`, `warning`, `paper`) or hex (`#7c5cff`, or `#7c5cff80` with opacity).
   The `live` role is reserved for the host.
-- `true`, `false`, and `na` for a missing number.
+- `true`, `false`, and `na` for a missing number or colour.
 
 **Unit literals** are an integer or decimal with a suffix and no space:
 
@@ -87,48 +135,62 @@ The exact syntax, token by token, is in [GRAMMAR.md](GRAMMAR.md).
 |---|---|---|
 | `25%` | `fraction` | 0.25, shown as a percentage |
 | `1m` `5m` `4h` `1d` `1w` `1mo` | `timeframe` | Whole minutes, hours, days, weeks or months. `m` is minutes and `mo` months. No `1.5h` or `1h30m` |
-| `3R` | `risk` | Three times the distance from entry to the stop. Only in `take:` and `trail:` |
+| `3R` | `risk` | Three times the distance from entry to the stop. Only in `take:`, `trail:` and a risk input |
 
 `%` only makes fractions. `x % 2` is an error that suggests `x mod 2`.
 
 **Keywords:** `indicator strategy library version input group let state fn export return use as if
 then else when on for in and or not is mod na true false`.
 
-A few words only mean something in one place: `chart` and `pane` in the header, `from` and `step` in an
-`input`, and `tick` and `close` after `on`. `close` stays the bar's close everywhere else.
+A few words only mean something in one place: `chartscript` on the first line, `chart` and `pane`
+in the header, `from`, `to` and `step` in an `input`, and `tick`, `close`, `every` and `bar` after
+`on`. `close` stays the bar's close everywhere else.
 
-Built-in names and keywords can't be declared again: `let sum = 0` is an error.
+Built-in names and keywords can't be declared again: `let sum = 0` is an error. The constants for
+colours, dashes, plot kinds, sides, marker shapes and places are the exception. A script may use
+those names for its own values, and the constant is still found wherever its type is expected
+([BUILTINS.md](BUILTINS.md) §3).
 
 ## 5. Types
 
 | Type | Values |
 |---|---|
-| `number` | 64-bit floating point, or `na` |
+| `number` | A finite 64-bit floating-point number, or `na` ([ADR 0013](adr/0013-bit-identical-numbers.md)) |
 | `bool` | `true` or `false` |
-| `text` | Text |
-| `color` | A theme role or a hex colour |
-| `style` | Line styles: `solid` `dashed` `dotted` |
+| `text` | Text, at most 1,024 bytes of UTF-8 |
+| `color` | A theme role or a hex colour, with an opacity, or a mix of two colours (BUILTINS.md §5) |
+| `dash` | Line styles: `solid` `dashed` `dotted` |
 | `kind` | Plot kinds: `line` `histogram` `area` `dots` `steps` |
+| `shape` | Marker shapes: `circle` `square` `diamond` `plus` `triangle_up` `triangle_down` `arrow_up` `arrow_down` |
+| `place` | Where a marker sits: `above` `below` |
 | `side` | `long`, `short`, `flat` |
 | `timeframe` | `5m`, `1d` … |
-| `fraction` | From `%`. Times or divided by a number it stays a fraction; added to a plain number it's an error |
-| `risk` | From `R` |
+| `fraction` | From `%`. Times or divided by a constant it stays a fraction: `25% / 2` is 12.5%. Times a series it's a plain number: `atr(14) * 50%`. Compared with a number it's its plain value. Adding or subtracting a plain number is an error |
+| `risk` | From `R`, or a risk input (§6) |
 | `symbol` | A market, from a `symbol` input (§6) |
-| record | Named fields, returned by built-ins such as `bbands` and `bars`: `bb.upper`, `daily.close` |
+| record | Named fields: `bb.upper`, `daily.close`. Built-ins such as `bbands` return them, and `record(price: low, bar: bar_index)` makes one |
 | `list` | Items of one type, with a fixed capacity (below) |
 
 Types are inferred. Function parameters may also name their type, as library functions usually do:
-`fn mid(a: number, b: number)`.
+`fn mid(a: number, b: number)`. Type names mean a type only there, so `state side = flat` is fine.
 
 **Every per-bar value is a series.** `close` is this bar's close and `close[1]` the bar before. Any
 expression has a history: `rsi(close, 14)[3]` is the RSI three bars ago. Reading back further than the
-data goes gives `na`.
+data goes gives the type's empty value: `na` for numbers and colours, `false` for `bool`, `flat` for
+`side` and `""` for `text`. A computed index is rounded down. One that is `na`, negative, or
+further back than the script keeps gives the empty value too. The script keeps 5,000 bars when the
+compiler can't bound the index ([ADR 0006](adr/0006-state-and-loops-in-functions.md)). A `state`'s
+history before the first bar is its initial value. Dashes, kinds, timeframes and the other types
+that only come from literals and inputs have no history
+([ADR 0005](adr/0005-values-of-every-type.md)).
 
-**`na`** is a missing `number`:
+**`na`** is a missing `number` or `color`:
 
-- Arithmetic with `na` gives `na`, and so does `1 / 0` or `sqrt(-1)`.
+- Arithmetic with `na` gives `na`, and so does a result too large for a number, `1 / 0` or
+  `sqrt(-1)`.
 - `<`, `<=`, `>`, `>=` and `==` with `na` are `false`. `x != y` is `not (x == y)`.
 - `x is na` and `x is not na` test for it, and `x ?? y` is `y` when `x` is `na`.
+- A colour of `na` draws nothing, or lets the layer below show through (§8).
 - A window function whose window holds an `na` gives `na`: `sma(x, 5)` is `na` until five values exist.
 - `plot` draws nothing for `na`.
 
@@ -144,16 +206,23 @@ let last = pivots.at(0)                 // the newest item, or na when empty
 ```
 
 - `push` adds an item at the front. When the list is full, the oldest item drops out.
-- `at(i)` counts from the newest, starting at 0, and gives `na` past the end. Lists use `at` and never
+- `at(i)` counts from the newest, starting at 0, and gives the type's empty value past the end. Lists use `at` and never
   `[i]`, which always means bar history.
+- `set(i, item)` replaces the item at place `i`, and `remove(i)` removes it, moving the older items
+  up a place. A place outside the list does nothing
+  ([ADR 0017](adr/0017-removing-and-replacing-list-items.md)).
 - `size()` and `clear()` do what they say, and `for item in pivots` visits the items, newest first.
+  Inside it, `pivots` can't change. To remove several items, loop over the places from the oldest.
+- Only a list declared with `let` or `state` can change, and no list can be assigned after its
+  declaration. A list is a value: `let copy = pivots` copies it, capacity included.
 - A list can't be read with history: `pivots[1]` is an error. Keep a value in `state` instead.
+- A list may hold records, such as `record(price: high[5], bar: bar_index - 5)` for each pivot.
 - There are no maps.
 
 ## 6. Declarations
 
 ```chartscript
-input length = 14 in 2..=200 step 1 "Length"
+input length = 14 from 2 to 200 step 1 "Length"
 input kind   = "EMA" from ["SMA", "EMA", "WMA"] "Average"
 input source = close "Source"
 input tf     = 1h "Timeframe"
@@ -167,19 +236,25 @@ group "Levels" {
 
 let mid = (upper + lower) / 2       // starts fresh on every bar
 state peak = na                     // carries over from bar to bar
-peak = max(peak ?? high, high)
+peak = max(peak[1] ?? high, high)
 ```
 
-- **`input`** takes its type from the default. `in a..=b` and `step` bound a number, `from [...]` lists
+- **`input`** takes its type from the default. `from a to b` and `step` bound a number, a fraction
+  or a risk multiple (`3R from 1R to 10R step 0.5R`), both ends included. `from [...]` lists
   choices, and a series default such as `close` lets the user pick a column. A `symbol(...)` default
   lets the user pick a market. The text at the end is the label in the settings window, and `group`
   puts inputs in a section.
 - **`let`** declares a variable that starts fresh on every bar. It can be assigned later in the same
   bar, which loops need.
 - **`state`** starts at its initial value on the first bar and carries what it was assigned over to the
-  next (§3).
-- Both are assigned with `=`. A name can't be declared twice in one scope, and inner scopes can't hide
-  outer names.
+  next (§3). Before the first line that assigns it, read last bar's value as `peak[1]`; a bare `peak`
+  there is an error ([ADR 0003](adr/0003-state-reads-before-assignment.md)). After that line, `peak` is
+  the value assigned so far on this bar, or last bar's value if the branch that assigns it didn't run.
+  On the first bar, `peak[1]` is the initial value.
+- Both are assigned with `=`, or with `+=`, `-=`, `*=` and `/=`: `total += x` is `total = total + x`.
+  On a `state` before its first assignment that read is an error too, so write
+  `streak = streak[1] + 1` ([ADR 0010](adr/0010-naming-from-the-corpus.md)).
+- A name can't be declared twice in one scope, and inner scopes can't hide outer names.
 
 ## 7. Expressions
 
@@ -189,7 +264,7 @@ Operators, from tightest to loosest:
 |---|---|
 | `x[n]` `x.field` `f(…)` | History, field, call |
 | `-x` | Negation |
-| `*` `/` `mod` | `mod` is the remainder |
+| `*` `/` `mod` | `mod` is the remainder, with the sign of the left side: `-7 mod 3` is `-1` |
 | `+` `-` | `+` also joins text |
 | `??` | `na` fallback |
 | `<` `<=` `>` `>=` `==` `!=` `is na` `is not na` | Comparison |
@@ -212,7 +287,19 @@ plot(r, "RSI", color: tint, width: 2)
 let tint = if r > upper then down else if r < lower then up else muted
 ```
 
-Ranges are `a..b`, which excludes `b`, and `a..=b`, which includes it.
+`==` and `!=` compare two values of the same type, except lists and records. Two colours are equal
+when they're built the same way: the same role or hex value, the same opacity, and the same mix.
+A role never equals a hex value. `<`, `<=`, `>` and `>=` compare numbers and fractions, and a
+fraction compared with a number is its plain value.
+
+`record(name: value, …)` makes a record from named fields. Two records have the same type when they
+have the same field names and field types. History on a record is per field: `p[1].price` is
+`p.price[1]`. On a `bars(…)` record each field counts `tf` bars, so `daily[1].close` is the daily
+close before ([ADR 0007](adr/0007-record-values.md)). A record has at most 64 fields, counting
+those of the records inside it ([ADR 0014](adr/0014-the-vm.md)).
+
+In a `for` loop, ranges are `a..b`, which excludes `b`, and `a..=b`, which includes it. The loop
+starts at `a` and counts up by 1. A bound that is `na` runs it zero times.
 
 ## 8. Statements
 
@@ -222,14 +309,15 @@ Outputs are calls to built-ins:
 
 ```chartscript
 plot(r, "RSI", color: tint, width: 2, kind: line)
-hline(upper, "Overbought", style: dashed, color: muted)
+hline(upper, "Overbought", dash: dashed, color: muted)
 fill(r, mid, color: accent, opacity: 10%)
 paint_candles(tint)
 paint_background(tint, opacity: 8%)
+marker(crossover(r, lower), "Up", shape: triangle_up, at: lower, color: up)
 show("RSI", "1h", r, color: tint)
 ```
 
-Each plot and level gets an entry in the settings window, and so does each colour a plot's `color:`
+Each plot, level and marker gets an entry in the settings window, and so does each colour a plot's `color:`
 expression can produce. Users can restyle a script there without editing it.
 
 **Candle and background colours are layers.** Each script that calls `paint_candles` gets a layer in
@@ -238,6 +326,9 @@ until the user drags it elsewhere. A layer that gives `na` for a bar has no opin
 shows through. Scripts that colour some bars and scripts that colour others then combine. Each layer can
 be switched off without hiding the script's plots, and inspecting a candle shows which layer coloured
 it. `paint_background` layers blend by their opacity instead.
+
+**Markers** put a small shape on every bar where a condition holds, like Pine's `plotshape`. A
+marker is one entry in the settings window ([ADR 0008](adr/0008-markers.md)).
 
 **Readouts.** `show(row, column, value)` fills one cell of the script's readout table, with an optional
 `color:`. The script supplies the values only. Where the table sits, as a chart corner, a panel or a
@@ -248,25 +339,30 @@ floating box, and how it looks are user settings, and the first-party `panel.rea
 ```chartscript
 state streak = 0
 if close > open {
-    streak = streak + 1
+    streak = streak[1] + 1
 } else {
     streak = 0
 }
 
 let total = 0
 for i in 0..length {
-    total = total + close[i]
+    total += close[i]
 }
 ```
 
-`for` loops over a range, whose bounds are fixed before the loop starts, or over a list. A script
-that runs out of fuel stops, and the error names the line it was on.
+`for` loops over a range, whose bounds are fixed before the loop starts, or over a list. Each run of
+a bar gets 1,000,000 units of fuel: one for each operator, call, assignment, history read and loop
+that runs and each pass of a loop, and more for a built-in that looks back over a window
+(BUILTINS.md §2), for list operations that copy records or move items (BUILTINS.md §12), and for
+each 16 bytes of text that a join or `{…}` makes. A script that runs out of fuel in a bar's final
+pass stops, and the error names the line it was on. A tick that runs out is skipped, and the open
+bar keeps what the last tick gave ([ADR 0014](adr/0014-the-vm.md)).
 
 ### Events: `when`
 
 ```chartscript
-when crossover(r, lower) {
-    alert("RSI back above {lower}")
+when r > upper {
+    alert("RSI above {upper}")
 }
 
 when crossunder(r, upper) on tick {
@@ -274,15 +370,42 @@ when crossunder(r, upper) on tick {
 }
 ```
 
-A `when` block runs like an `if` block, and its `state` changes roll back the same way (§3). The
+A `when` block runs on the bar where its condition turns true: true now, and not on the bar before
+([ADR 0002](adr/0002-when-fires-on-the-change.md)). The first alert above fires once, on the bar RSI
+goes above `upper`. Before the first bar the condition counts as false. `when` is only allowed at the
+top level of a script.
+
+It otherwise runs like an `if` block, and its `state` changes roll back the same way (§3). The
 differences:
 
-- **It may contain effects.** `alert`, `label`, `enter`, `exit` and `cancel` anywhere else are a
-  compile error that suggests `when`.
-- **Each effect fires at most once per bar**, even when the condition stays true for many ticks.
+- **It may contain effects.** `alert`, `label`, `segment`, `box`, `enter`, `exit` and `cancel`
+  anywhere else are a compile error that suggests `when`.
+- **Each alert and order statement fires at most once per bar**, even when the condition stays
+  true for many ticks or the statement sits in a loop. A drawing (`label`, `segment`, `box`) is
+  drawn each time its statement runs ([ADR 0018](adr/0018-drawings-fire-each-time-they-run.md)).
 - **It waits for the bar to close** by default: the condition is checked, and the block run, only in
-  the bar's final pass. With `on tick` the block runs on every tick like `if`, and its effects fire on
-  the first tick the condition is true. That suits alerts more than orders.
+  the bar's final pass. `on` changes that:
+
+| Form | Runs |
+|---|---|
+| none, or `on close` | In the final pass of a bar where the condition turned true |
+| `on tick` | On every tick, and in the final pass, where the condition is true and wasn't on the last closed bar. Alerts and orders fire on the first of these |
+| `on every bar` | In the final pass of every bar where the condition is true |
+| `on every tick` | On every tick, and in the final pass, where the condition is true. Alerts and orders fire on the first of these in each bar |
+
+"The bar before" is always the last closed bar, so a condition that flickers on the open bar sends
+an `on tick` alert once at most. The tick forms suit alerts more than orders. `on every bar` suits
+a strategy that should enter again whenever its condition still holds after an exit. ADR 0002 ran
+an `on tick` block on the first such tick only; [ADR 0014](adr/0014-the-vm.md) runs it on each of
+them, so what it does besides alerts and orders follows the latest tick.
+
+Over history there are no ticks, so `on tick` runs like a plain `when`, and `on every tick` like
+`on every bar`.
+
+Drawings made on the open bar roll back like `state` (§3). Each run, the final pass included, first
+takes back what the bar's earlier runs drew, and brings back what they replaced or pushed out past
+the cap. Once the bar closes, its drawings are what the final pass drew
+([ADR 0018](adr/0018-drawings-fire-each-time-they-run.md)).
 
 ## 9. Functions and libraries
 
@@ -291,7 +414,7 @@ fn mid(a, b) = (a + b) / 2
 
 fn trend_age(len) {
     state age = 0
-    age = if close > ema(close, len) then age + 1 else 0
+    age = if close > ema(close, len) then age[1] + 1 else 0
     return age
 }
 ```
@@ -305,13 +428,35 @@ script draws it.
 way. For that state to stay correct, a stateful call has to run on every bar:
 
 - Inside an `if` or `when` block, the branches of `if … then … else`, or the right side of `and` and
-  `or`, a stateful call is an error. The conditions of `if` and `when` run on every bar, so they may
-  hold one. The fix it suggests is a `let` before the condition.
-- Inside `for`, the loop's bounds must be literals or inputs, so the number of copies is fixed.
+  `or`, a stateful call is an error. The condition of a `when` runs on every bar, so it may hold
+  one. So may the condition of the first `if` in a chain, wherever the `if` statement itself may: an
+  `if` inside another block is in a branch too. An `else if` condition runs only when the ones
+  before it were false, so it's part of the `else` branch and may not
+  ([ADR 0021](adr/0021-stateful-calls-in-else-if.md)). The fix the error suggests is a `let` before
+  the `if`.
+- Inside `for`, the loop's bounds must be constants, so the number of copies is fixed.
+
+A function is stateful when it declares `state`, calls something stateful, or reads the history of a
+parameter or of a computed expression. A parameter counts as a constant, for a loop bound or a
+length, when every call passes a constant for it: a literal, an input, or arithmetic on them. When
+every index into a series is bounded by constants, the script keeps just that much history.
+Otherwise it keeps 5,000 bars and warns ([ADR 0006](adr/0006-state-and-loops-in-functions.md)).
+
+```chartscript
+fn rate(src, length) {
+    let total = 0
+    for i in 0..length {
+        total += src[i] - src[i + 1]
+    }
+    return total / length
+}
+let r = rate(close, 10)                 // keeps 11 bars of close
+```
 
 Libraries share functions:
 
 ```chartscript
+chartscript 1
 library "levels" version 1.0
 export fn mid(a: number, b: number) = (a + b) / 2
 ```
@@ -324,31 +469,49 @@ plot(lv.mid(high, low), "Mid")
 After `version` and `use "…"`, `1.0`, `1.10` and `1.x` are read as versions, not numbers. The library's
 code is compiled into each script that uses it, so it isn't a node of its own.
 
+A library's `version 1.0` is the library's own version, under the language version on its own
+first line. Each file compiles under its own language version. A script may use a library written
+for the same language version or an older one. A library written for a newer one is an error:
+
+```
+Line 3, column 5: the library "levels" is written for ChartScript 3, and this script for ChartScript 2; upgrade this script to use it
+```
+
+After `.`, any word is a name, even one that a later language version made a keyword, so every
+function a library exports stays callable from scripts of later versions.
+
 ## 10. Built-ins
 
-Each indicator built-in computes the same values as AChart's indicator plugin of the same name
-(`ind.rsi` and so on). [BUILTINS.md](BUILTINS.md) gives every signature, its
-`na` handling and which calls keep state.
+The indicator built-ins run the same code as AChart's indicator plugins (`ind.rsi` and so on), so
+both give the same values ([ADR 0012](adr/0012-indicator-maths-in-the-engine.md)).
+[BUILTINS.md](BUILTINS.md) gives every signature, its `na` handling and which calls keep state.
 
 | Group | Names |
 |---|---|
-| Bar | `open` `high` `low` `close` `volume` `hl2` `hlc3` `ohlc4` `time` `bar_index` `is_closed` |
+| Bar | `open` `high` `low` `close` `volume` `hl2` `hlc3` `ohlc4` `time` `bar_index` `is_closed` `heikin_ashi` |
 | Math | `abs` `min` `max` `round` `floor` `ceil` `sqrt` `pow` `log` `exp` `clamp` |
+| Colours | `fade` `mix` |
+| Records | `record` |
 | Averages | `sma` `ema` `rma` `wma` `vwma` `hma` `vwap` |
 | Oscillators | `rsi` `stoch` `macd` `cci` `mfi` `roc` |
-| Trend and volatility | `atr` `adx` `bbands` `keltner` `donchian` `supertrend` `ichimoku` `stdev` |
-| Windows | `highest` `lowest` `sum` `change` `bars_since` `value_when` |
+| Trend and volatility | `tr` `atr` `adx` `bbands` `keltner` `donchian` `supertrend` `ichimoku` `stdev` |
+| Windows | `highest` `lowest` `sum` `change` `linreg` `bars_since` `value_when` |
 | Events | `crossover` `crossunder` `cross` `rising` `falling` `pivot_high` `pivot_low` |
-| Other data | `bars(tf)` `bars(tf, symbol: s)` `intrabars(tf)` `intrabar_delta(tf)` `intrabar_high_time(tf)` |
-| Lists | `list(capacity: n)` and its `push` `at` `size` `clear` |
-| Output | `plot` `hline` `fill` `paint_candles` `paint_background` `show` |
-| Effects | `alert` `label` `enter` `exit` `cancel` |
+| Other data | `bars(tf)` `bars(tf, symbol: s)` `new_bar(tf)` `intrabars(tf)` `intrabar_delta(tf)` `intrabar_high_time(tf)` |
+| Lists | `list(capacity: n)` and its `push` `at` `set` `remove` `size` `clear` |
+| Output | `plot` `hline` `fill` `marker` `paint_candles` `paint_background` `show` |
+| Effects | `alert` `label` `segment` `box` `enter` `exit` `cancel` |
 | Strategy | `position` `equity` |
 
 `bars(tf)` returns a record of series (`open` … `volume`, `time`) on the chart's timeframe or a higher one,
 aligned as §3 says. With `symbol:` it reads another market, which must come from a `symbol` input so the
 user can see and change every market a script reads. A script reads at most 8 symbols; scanning more is
 a screener's job.
+
+A built-in given a `bars` field steps on that timeframe's bars, as history on the field does:
+`sma(bars(1d).close, 20)` is the mean of the last 20 daily closes. [BUILTINS.md](BUILTINS.md) §11
+says which values step on which bars, and `new_bar(1d)` tells the chart bar where a new daily bar
+arrives.
 
 `intrabars(tf)` returns a list of records, one per bar of the lower timeframe `tf` inside the chart
 bar:
@@ -369,11 +532,12 @@ inner bar that made the high, so most scripts never loop over intrabars themselv
 
 `pivot_high(src, left: 5, right: 5)` is `true` on the bar where a high is confirmed, which is `right`
 bars after the high itself. It can't be confirmed earlier without looking ahead. Draw at the high with
-`label("PH", bars_ago: 5, price: high[5])`.
+`label("PH", offset: -5, at: high[5])`.
 
 ## 11. Strategies
 
 ```chartscript
+chartscript 1
 strategy "MA cross" on chart, capital: 10_000, fees: 0.05%, slippage: 0.02%
 
 input fast = 20
@@ -392,7 +556,9 @@ when crossunder(f, s) {
 
 - `enter(long)` or `enter(short)`. `size:` is a fraction of equity (`25%`) or a quantity (`0.1`).
 - `stop:` and `take:` are distances from the fill price; `stop_price:` and `take_price:` are prices.
-  `take:` also accepts `3R`. `trail:` sets a trailing stop distance, and `limit:` a limit price.
+  `trail:` sets a trailing stop distance, and `limit:` a limit price. `take:` and `trail:` also
+  accept a multiple of the stop, `3R`, or a risk input such as
+  `input reward = 3R from 1R to 10R step 0.5R "Target"` ([ADR 0020](adr/0020-risk-inputs.md)).
 - `enter` against the open position closes it first. Adding to a position needs `pyramiding: n` in
   the header.
 - `exit(long)`, `exit(short)`, `exit(all)`, and `exit(long, size: 50%)` for part. `cancel()` removes
@@ -415,22 +581,28 @@ A compiled script becomes one node:
 |---|---|
 | `indicator`, `strategy` | A `compute` node, or a `strategy` node (engine #19) |
 | `input`, `group` | The node's settings schema (engine #96) |
-| `plot`, `hline`, `fill`, `paint_*` | Output ports, drawn by a `series` plugin |
+| `plot`, `hline`, `fill`, `marker`, `paint_*` | Output ports, drawn by a `series` plugin |
 | `bars(tf)`, `intrabars(tf)` | An edge from a resample node, or from the source itself when `tf` is lower than the chart's |
 | `bars(tf, symbol: s)` | An edge from a source node for that market |
 | `show` | An output port holding a table, drawn by `panel.readout` |
 | `paint_candles`, `paint_background` | A layer in the chart's layer list |
 | `alert` | A message to a `sink` |
-| `label` | A drawing the user can edit afterwards |
+| `label`, `segment`, `box` | A drawing the user can edit afterwards |
 | Colours | Theme tokens (engine #100) |
 | `use` | Compiled in; no extra node |
 
 The engine sends a node changes. `update_last` is a tick: the script reruns the open bar. `append` adds
 a bar: the script first runs the final pass on the bar that just closed, then runs on the new one.
 
-**Compiling.** Source → parse → type check → bytecode. The bytecode runs in a VM inside the
-`script.chartscript` WASM plugin, which gives scripts the plugin sandbox, fuel and determinism. The
-same compiler feeds the language server (LSP) for completion, hover and errors.
+**Compiling.** Source → parse → type check → bytecode for a register machine. The compiler expands
+every function call in place and lays out the script's memory before the first bar
+([ADR 0014](adr/0014-the-vm.md)). The bytecode runs in a VM inside the `script.chartscript` WASM
+plugin, which gives scripts the plugin sandbox. This repo builds the plugin
+([ADR 0011](adr/0011-crates-and-the-plugin.md)). The VM counts its own fuel, so a script stops at
+the same place on every machine. The same compiler feeds the language server (LSP) and the app's
+editor for completion, hover and errors, from the same syntax tree
+([ADR 0015](adr/0015-hand-written-parser.md)). After a syntax error the parser reads on, so one
+pass reports errors in several statements (GRAMMAR.md §7).
 
 Errors look like this:
 
@@ -438,6 +610,7 @@ Errors look like this:
 Line 5, column 10: `ema` takes (source, length); write it as ema(close, 20)
 Line 9, column 5: `alert` can only be used inside `when`
 Line 12, column 9: `atr` keeps state, so it can't be called inside `when`; put it in a `let` above
+Line 14, column 5: this `(` is never closed; add `)` after `"RSI"`
 ```
 
 ## 13. Answered questions
