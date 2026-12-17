@@ -15,7 +15,7 @@ import { $, type Home } from "./context.ts";
 
 export function initHero(home: Home): void {
   const hero = $("[data-hero]");
-  home.chart("hero", { volume: true, ma: true }, { barPx: 13, topMin: 76, rightPad: 10, frameTop: 64 });
+  home.chart("hero", { volume: true, ma: true }, { barPx: 13, rightPad: 10 });
   watchHeader(hero);
 
   // The main button downloads the visitor's default installer once it's out; otherwise it leads

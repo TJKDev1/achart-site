@@ -20,7 +20,7 @@
     "sync-docs": "node scripts/sync-docs.ts"
   },
   "dependencies": {
-    "achart": "https://github.com/TJKDev1/achartengine/releases/download/web-v0.1.0/achart-0.1.0.tgz"
+    "achart": "https://github.com/TJKDev1/achartengine/releases/download/web-v0.1.1/achart-0.1.1.tgz"
   },
   "devDependencies": {
     "@stryker-mutator/core": "^10.1.1",

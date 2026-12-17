@@ -144,8 +144,8 @@ export function Customize() {
           <Preferences />
         </div>
         <div class="stage k-stage">
-          <ChartHost name="custom" label="The chart in the chosen theme" />
           <Readout name="BTC-USD" meta="Sample · 1h" values={readoutValues(candles)} ohlc={false} />
+          <ChartHost name="custom" label="The chart in the chosen theme" />
         </div>
         <ThemeFile />
       </div>

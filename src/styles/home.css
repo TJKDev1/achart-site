@@ -7,9 +7,15 @@
   overflow: hidden;
   border-bottom: 1px solid var(--divider);
 }
+.hero .chost {
+  top: var(--hdr);
+}
 .hero .readout {
-  left: var(--pad);
+  left: calc(var(--pad) - 10px);
   top: calc(var(--hdr) + 28px);
+  padding: 6px 14px 8px 10px;
+  background: var(--bg);
+  border-radius: var(--radius-panel);
 }
 .hero .r-name {
   font-size: 28px;
@@ -23,10 +29,13 @@
 }
 .pitch {
   position: absolute;
-  left: var(--pad);
+  left: calc(var(--pad) - 10px);
   bottom: 72px;
   z-index: 2;
   max-width: 620px;
+  padding: 12px 18px 12px 10px;
+  background: var(--bg);
+  border-radius: var(--radius-panel);
 }
 .pitch h1 {
   font-size: 56px;
@@ -144,6 +153,9 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  padding: 4px 6px 4px 10px;
+  background: var(--bg);
+  border-radius: var(--radius-control);
 }
 /* Floated, so the legend lays out as a flex item. */
 .themebar legend {
@@ -483,8 +495,20 @@
   gap: 16px;
 }
 .k-stage {
+  display: flex;
+  flex-direction: column;
   height: 100%;
   min-height: 500px;
+}
+.k-stage .readout {
+  position: static;
+  padding: 14px 16px 6px;
+}
+.k-stage .chost {
+  position: relative;
+  inset: auto;
+  flex: 1;
+  min-height: 0;
 }
 .tlist {
   padding: 6px;
@@ -832,7 +856,7 @@
   }
   .pitch {
     bottom: 40px;
-    right: var(--pad);
+    right: 68px;
   }
   .pitch h1 {
     font-size: 36px;
