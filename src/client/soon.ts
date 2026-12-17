@@ -1,101 +1,211 @@
-// The coming-soon page (src/pages/Soon.tsx): "Coming soon" in candles on one chart, or a word per
-// chart on a phone. The candles print in from the left once, unless the visitor asks for less
-// motion.
+// The coming-soon page (src/pages/Soon.tsx): "Coming soon" in candles on the lite web engine
+// (ADR 0068), or a word per chart on a phone. The candles print in from the left once, unless the
+// visitor asks for less motion.
 import "../styles/soon.css";
-import { createChart, type Chart, type ChartOptions } from "../browser/chart/chart.ts";
+import { createChart, type Bar, type CandleSeries, type Chart } from "achart";
 import { onThemeChange, themeState } from "../browser/theme-store.ts";
-import { capRows, letterCandles, letterRuns } from "../lib/lettering.ts";
-import { resolveTheme, type ResolvedTheme } from "../lib/theme/resolve.ts";
+import { soonPanes, type SoonPane } from "../lib/soon.ts";
+import { engineTheme } from "../lib/theme/engine.ts";
 
-const section = document.querySelector<HTMLElement>(".soon");
 const hosts = [...document.querySelectorAll<HTMLElement>("[data-chart^='soon-']")];
 const phone = matchMedia("(max-width: 760px)");
 const stillness = matchMedia("(prefers-reduced-motion: reduce)");
 
-// The price range is fixed so capitals take 55% of the pane, with the baseline 35% up from its
-// bottom: room under it for the g's tail and no empty band below.
-const base = 100_000;
-const unit = 100;
-const pane = (capRows * unit) / 0.55;
-const prices = { lo: base - 0.35 * pane, hi: base + 0.65 * pane };
-// Flat bars at each end: few, so the words take the chart's width.
-const lead = 2;
-const tail = 2;
+interface Mounted {
+  readonly chart: Chart;
+  readonly stop: () => void;
+}
+
+function appendBars(candles: CandleSeries, bars: Bar[], onError: () => void): boolean {
+  try {
+    candles.append(bars);
+    return true;
+  } catch {
+    onError();
+    return false;
+  }
+}
 
 /**
- * The theme, with bodies a pixel wider than the bar spacing so a stroke's candles overlap into a
- * solid bar with no seams. Bodies are an odd number of pixels wide (barWidth in
- * src/lib/chart/scale.ts), so the width asked for is the next odd one up.
+ * Appends two bars per frame until the whole word is on the chart, flushing immediately if the
+ * visitor enables reduced motion mid-animation. Returns a stop callback.
  */
-function theme(host: HTMLElement, bars: number): ResolvedTheme {
-  const { theme: id, mode } = themeState();
-  // The price axis is at least 64 px wide, so this spacing is at least the real one.
-  const step = Math.max(1, host.clientWidth - 64) / bars;
-  const body = 2 * Math.ceil(step / 2) + 1;
-  return { ...resolveTheme(id, mode), "candle-width": String((body + 0.5) / step) };
-}
+function printIn(candles: CandleSeries, pane: SoonPane, onError: () => void): () => void {
+  let cut = pane.initialCount;
+  if (cut >= pane.bars.length) return () => {};
+  let raf = 0;
+  let stopped = false;
 
-function printIn(chart: Chart, options: ChartOptions, from: number): void {
-  const last = options.data.length - 1;
-  if (stillness.matches) return;
-  let cut = from;
-  const frame = () => {
-    cut += 2;
-    options.features.cut = Math.min(cut, last);
-    chart.draw();
-    if (cut < last) requestAnimationFrame(frame);
+  const stop = () => {
+    stopped = true;
+    cancelAnimationFrame(raf);
+    stillness.removeEventListener("change", onStillness);
   };
-  options.features.cut = cut;
-  requestAnimationFrame(frame);
+
+  const flush = () => {
+    if (stopped || cut >= pane.bars.length) return;
+    const rest = pane.bars.slice(cut);
+    cut = pane.bars.length;
+    stop();
+    appendBars(candles, rest, onError);
+  };
+
+  const onStillness = () => {
+    if (stillness.matches) flush();
+  };
+
+  const step = () => {
+    if (stopped) return;
+    if (stillness.matches) {
+      flush();
+      return;
+    }
+    const next = Math.min(cut + 2, pane.bars.length);
+    if (!appendBars(candles, pane.bars.slice(cut, next), onError)) return;
+    cut = next;
+    if (cut < pane.bars.length) raf = requestAnimationFrame(step);
+    else stop();
+  };
+
+  stillness.addEventListener("change", onStillness);
+  raf = requestAnimationFrame(step);
+  return stop;
 }
 
-let live: Array<{ chart: Chart; stop: () => void }> = [];
+let live: Mounted[] = [];
+let generation = 0;
 
-function build(): void {
+function clear(): void {
   for (const { chart, stop } of live) {
     stop();
     chart.destroy();
   }
-  const words = phone.matches ? ["Coming", "soon"] : ["Coming soon"];
-  // Stacked words share one bar count, so their strokes are the same width; the shorter one is
-  // centred with flat bars.
-  const widest = Math.max(...words.map((word) => letterRuns(word).length));
-  let start = Date.UTC(2026, 11, 14);
-  live = words.map((word, i) => {
-    const host = hosts[i];
-    if (host === undefined) throw new Error(`missing chart ${i}`);
-    const spare = widest - letterRuns(word).length;
-    const edges = { lead: lead + Math.floor(spare / 2), tail: tail + Math.ceil(spare / 2) };
-    const data = letterCandles(word, { start, base, unit, ...edges });
-    start += data.length * 3600e3;
-    const options: ChartOptions = {
-      data,
-      features: { volume: true },
-      theme: theme(host, data.length),
-      prices,
-      topMin: 4,
-      volumeShare: 0.05,
-      barPx: 1,
-      rightPad: 1,
-      ...(section === null ? {} : { container: section }),
-    };
-    const chart = createChart(host, options);
-    const restyle = () => {
-      chart.setTheme(theme(host, data.length));
-    };
-    const unfollow = onThemeChange(restyle);
-    const resize = new ResizeObserver(restyle);
-    resize.observe(host);
-    printIn(chart, options, edges.lead);
-    return {
-      chart,
-      stop: () => {
-        unfollow();
-        resize.disconnect();
-      },
-    };
+  live = [];
+}
+
+function addSeries(chart: Chart, pane: SoonPane, showVolume: boolean): CandleSeries {
+  const candles = chart.addCandles(pane.bars.slice(0, pane.initialCount), { body_fraction: 1 });
+  if (showVolume) {
+    const volume = chart.addPane({ height: 0.14 });
+    chart.addSeries("histogram", candles, {
+      column: "volume",
+      colors: "by-bar",
+      bar_fraction: 0.9,
+      pane: volume,
+    });
+  }
+  chart.setRange(pane.range);
+  return candles;
+}
+
+function watchTheme(chart: Chart, initial: ReturnType<typeof themeState>, onError: () => void): () => void {
+  let current = initial;
+  const sync = (next: ReturnType<typeof themeState>) => {
+    if (next.theme !== current.theme) chart.setTheme(engineTheme(next.theme));
+    if (next.mode !== current.mode) chart.setMode(next.mode);
+    current = next;
+  };
+  sync(themeState());
+  return onThemeChange((next) => {
+    try {
+      sync(next);
+    } catch {
+      onError();
+    }
   });
 }
 
-build();
-phone.addEventListener("change", build);
+function wirePane(
+  chart: Chart,
+  pane: SoonPane,
+  host: HTMLElement,
+  index: number,
+  showVolume: boolean,
+  token: number,
+  initial: ReturnType<typeof themeState>,
+): Mounted {
+  let stopPrint: (() => void) | undefined;
+  let unfollow: (() => void) | undefined;
+  let unlistenError: (() => void) | undefined;
+  const stop = () => {
+    stopPrint?.();
+    unfollow?.();
+    unlistenError?.();
+  };
+  const teardown = () => {
+    stop();
+    if (token === generation) {
+      generation++;
+      clear();
+    }
+    chart.destroy();
+  };
+  try {
+    // The second pane sits inside aria-hidden="true" on phones, so its canvas must not take focus.
+    if (index > 0) {
+      const canvas = host.lastElementChild;
+      if (canvas instanceof HTMLCanvasElement) canvas.removeAttribute("tabindex");
+    }
+    const candles = addSeries(chart, pane, showVolume);
+    unlistenError = chart.on("error", teardown);
+    unfollow = watchTheme(chart, initial, teardown);
+    stopPrint = printIn(candles, pane, teardown);
+    return { chart, stop };
+  } catch (error: unknown) {
+    stop();
+    chart.destroy();
+    throw error;
+  }
+}
+
+async function mountPane(
+  pane: SoonPane,
+  host: HTMLElement,
+  index: number,
+  showVolume: boolean,
+  token: number,
+): Promise<Mounted | null> {
+  const initial = themeState();
+  const chart = await createChart(host, {
+    theme: engineTheme(initial.theme),
+    mode: initial.mode,
+    timeZone: "utc",
+    wheel: "always",
+    ...(index === 0 ? { label: "Coming soon, drawn in candlesticks" } : {}),
+  });
+  if (token !== generation) {
+    chart.destroy();
+    return null;
+  }
+  return wirePane(chart, pane, host, index, showVolume, token, initial);
+}
+
+async function build(): Promise<void> {
+  const token = ++generation;
+  clear();
+  const isPhone = phone.matches;
+  const panes = soonPanes({ phone: isPhone, reducedMotion: stillness.matches });
+  const results = await Promise.allSettled(
+    panes.map((pane, index) => {
+      const host = hosts[index];
+      if (host === undefined) return Promise.reject(new Error(`missing chart ${index}`));
+      return mountPane(pane, host, index, !isPhone, token);
+    }),
+  );
+  const mounted = results.flatMap((result) =>
+    result.status === "fulfilled" && result.value !== null ? [result.value] : [],
+  );
+  if (token !== generation || mounted.length !== panes.length) {
+    for (const item of mounted) {
+      item.stop();
+      item.chart.destroy();
+    }
+    return;
+  }
+  live = mounted;
+}
+
+void build();
+phone.addEventListener("change", () => {
+  void build();
+});

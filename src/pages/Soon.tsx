@@ -7,8 +7,10 @@ import { Logo } from "../components/Logo.tsx";
 export function Soon() {
   return (
     <section class="soon">
-      <div class="soon-logo" data-ob="top">
-        <Logo />
+      <div class="soon-bar">
+        <div class="soon-logo">
+          <Logo />
+        </div>
       </div>
       <h1 class="soon-title">Coming soon</h1>
       <div class="soon-pane">
@@ -17,9 +19,11 @@ export function Soon() {
       <div class="soon-pane" aria-hidden="true">
         <ChartHost name="soon-1" hidden />
       </div>
-      <a class="link soon-src" href="https://github.com/TJKDev1" data-ob="bottom">
-        GitHub
-      </a>
+      <div class="soon-foot">
+        <a class="link soon-src" href="https://github.com/TJKDev1">
+          GitHub
+        </a>
+      </div>
     </section>
   );
 }
