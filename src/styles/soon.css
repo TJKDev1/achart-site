@@ -7,9 +7,22 @@
   min-height: 320px;
   overflow: hidden;
 }
+.soon-bar {
+  flex: none;
+  padding: 24px var(--pad) 0;
+}
+.soon-logo .logo,
+.soon-logo .logo svg {
+  height: 24px;
+}
 .soon-pane {
   position: relative;
   flex: 1;
+  min-height: 0;
+}
+/* Keep the full-width canvas focus ring inside .soon's overflow-hidden edges. */
+.soon-pane canvas:focus-visible {
+  outline-offset: -2px;
 }
 /* The second chart holds "soon" on a phone. */
 .soon-pane + .soon-pane {
@@ -18,16 +31,6 @@
 /* Only between drawn charts: without JavaScript the panes are empty. */
 .soon-pane + .soon-pane:has(canvas) {
   border-top: 1px solid var(--divider);
-}
-.soon-logo {
-  position: absolute;
-  z-index: 2;
-  left: var(--pad);
-  top: 32px;
-}
-.soon-logo .logo,
-.soon-logo .logo svg {
-  height: 24px;
 }
 /* Without JavaScript the words are text; once the chart draws them, only screen readers read it. */
 .soon-title {
@@ -46,22 +49,25 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+.soon-foot {
+  flex: none;
+  padding: 4px var(--pad) 24px;
+}
 .soon-src {
-  position: absolute;
-  z-index: 2;
-  left: var(--pad);
-  bottom: 40px;
   font-size: 14px;
 }
 
 @media (max-width: 760px) {
+  .soon-bar {
+    padding-top: 16px;
+  }
   .soon-pane + .soon-pane {
     display: block;
   }
-  .soon-logo {
-    top: 20px;
-  }
   .soon-title {
     font-size: 36px;
+  }
+  .soon-foot {
+    padding-bottom: 16px;
   }
 }
