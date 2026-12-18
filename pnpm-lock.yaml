@@ -167,8 +167,8 @@ importers:
   .:
     dependencies:
       achart:
-        specifier: https://github.com/TJKDev1/achartengine/releases/download/web-v0.1.0/achart-0.1.0.tgz
-        version: https://github.com/TJKDev1/achartengine/releases/download/web-v0.1.0/achart-0.1.0.tgz
+        specifier: https://github.com/TJKDev1/achartengine/releases/download/web-v0.1.1/achart-0.1.1.tgz
+        version: https://github.com/TJKDev1/achartengine/releases/download/web-v0.1.1/achart-0.1.1.tgz
     devDependencies:
       '@stryker-mutator/core':
         specifier: ^10.1.1
@@ -1370,9 +1370,9 @@ packages:
   '@vitest/spy@5.1.2':
     resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
 
-  achart@https://github.com/TJKDev1/achartengine/releases/download/web-v0.1.0/achart-0.1.0.tgz:
-    resolution: {integrity: sha512-YJPfNymtmpKD0k0M05gHA6Vd8agFgJFOTQNb9gKp+1D1mWlcOLBG4pjBMMla3al9mipQ7QgfxgAaHpjenVW2ww==, tarball: https://github.com/TJKDev1/achartengine/releases/download/web-v0.1.0/achart-0.1.0.tgz}
-    version: 0.1.0
+  achart@https://github.com/TJKDev1/achartengine/releases/download/web-v0.1.1/achart-0.1.1.tgz:
+    resolution: {integrity: sha512-v8/BZ87ns/Ua5aCSnJ1aWApuz6KJVT7/rn5APOjSBRaLg2UGk4HoMIsul2cVt2uyk1JrH5EsOToA7mW+M85yzQ==, tarball: https://github.com/TJKDev1/achartengine/releases/download/web-v0.1.1/achart-0.1.1.tgz}
+    version: 0.1.1
 
   ajv@8.20.0:
     resolution: {integrity: sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA==}
@@ -3009,7 +3009,7 @@ snapshots:
 
   '@vitest/spy@5.1.2': {}
 
-  achart@https://github.com/TJKDev1/achartengine/releases/download/web-v0.1.0/achart-0.1.0.tgz: {}
+  achart@https://github.com/TJKDev1/achartengine/releases/download/web-v0.1.1/achart-0.1.1.tgz: {}
 
   ajv@8.20.0:
     dependencies:

@@ -27,7 +27,7 @@ export function initCustomize(home: Home): void {
     }
   };
 
-  home.chart("custom", { volume: true, ma: true, pane: "none" }, { barPx: 8, topMin: 16, rightPad: 4 });
+  home.chart("custom", { volume: true, ma: true, pane: "none" }, { barPx: 8, rightPad: 4 });
 
   // Theme buttons anywhere on the page (the hero's bar and the list here) switch the whole site.
   onButton(document, "[data-set-theme]", (b) => {

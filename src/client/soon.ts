@@ -171,6 +171,7 @@ async function mountPane(
     mode: initial.mode,
     timeZone: "utc",
     wheel: "always",
+    legend: false,
     ...(index === 0 ? { label: "Coming soon, drawn in candlesticks" } : {}),
   });
   if (token !== generation) {

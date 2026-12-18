@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { engineSection, engineTheme } from "./engine.ts";
+import { engineSection, engineTheme, engineThemePair } from "./engine.ts";
 import { themeIds } from "./ids.ts";
 import { resolveTheme, type ResolvedTheme } from "./resolve.ts";
 
 function expectedSection(theme: ResolvedTheme): Record<string, string> {
   return {
+    "dash.grid": theme["grid-dash"],
     "color.background": theme.bg,
     "color.surface-1": theme.surface,
     "color.surface-2": theme["surface-raised"],
@@ -68,11 +69,34 @@ describe("engineTheme", () => {
     for (const id of themeIds) {
       const theme = engineTheme(id);
       expect(theme["base"]).toBe("default");
-      expect(theme["dash.grid"]).toBe(resolveTheme(id, "dark")["grid-dash"]);
       expect(theme.light).toEqual(engineSection(resolveTheme(id, "light")));
       expect(theme.dark).toEqual(engineSection(resolveTheme(id, "dark")));
     }
-    expect(engineTheme("paper")["dash.grid"]).toBe("1 3");
-    expect(engineTheme("achart")["dash.grid"]).toBe("none");
+    expect(engineTheme("paper").dark?.["dash.grid"]).toBe("1 3");
+    expect(engineTheme("achart").light?.["dash.grid"]).toBe("none");
+  });
+
+  it("applies hollow candles and red-up overrides to both modes", () => {
+    const hollow = engineTheme("graphite", { hollow: true });
+    expect(hollow.dark?.["color.candle-up-body"]).toBe("#00000000");
+    expect(hollow.light?.["color.candle-up-body"]).toBe("#00000000");
+
+    const normal = engineTheme("graphite");
+    const redUp = engineTheme("graphite", { redUp: true });
+    expect(redUp.dark?.["color.up"]).toBe(normal.dark?.["color.down"]);
+    expect(redUp.light?.["color.up"]).toBe(normal.light?.["color.down"]);
+  });
+});
+
+describe("engineThemePair", () => {
+  it("combines a custom light and dark resolved theme pair, keeping each mode's grid dash", () => {
+    const light = resolveTheme("achart", "light");
+    const dark = resolveTheme("paper", "dark");
+    const theme = engineThemePair(light, dark);
+    expect(theme["base"]).toBe("default");
+    expect(theme.light).toEqual(engineSection(light));
+    expect(theme.dark).toEqual(engineSection(dark));
+    expect(theme.light?.["dash.grid"]).toBe("none");
+    expect(theme.dark?.["dash.grid"]).toBe("1 3");
   });
 });

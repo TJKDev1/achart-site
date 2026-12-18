@@ -3,23 +3,25 @@
 // those files directly with Vite's ?raw instead.
 import type { ThemeObject, ThemeSection } from "achart";
 import type { ThemeId } from "./ids.ts";
-import { resolveTheme, type ResolvedTheme, type ThemeKey } from "./resolve.ts";
+import { resolveTheme, type Look, type ResolvedTheme, type ThemeKey } from "./resolve.ts";
 
 /** A site theme with both light and dark modes, ready for `createChart` or `setTheme`. */
-export function engineTheme(id: ThemeId): ThemeObject {
-  const dark = resolveTheme(id, "dark");
-  const light = resolveTheme(id, "light");
+export function engineTheme(id: ThemeId, look?: Look): ThemeObject {
+  return engineThemePair(resolveTheme(id, "light", look), resolveTheme(id, "dark", look));
+}
+
+/** A ThemeObject built from a light and dark ResolvedTheme pair (e.g. a marketplace theme). */
+export function engineThemePair(light: ResolvedTheme, dark: ResolvedTheme): ThemeObject {
   return {
     base: "default",
-    "dash.grid": dark["grid-dash"],
     light: engineSection(light),
     dark: engineSection(dark),
   };
 }
 
-/** One mode's colour section for the engine's theme object. */
+/** One mode's tokens for the engine's theme object. */
 export function engineSection(theme: ResolvedTheme): ThemeSection {
-  const section: ThemeSection = {};
+  const section: ThemeSection = { "dash.grid": theme["grid-dash"] };
   for (const [from, to] of colourMap) section[to] = colourValue(theme[from]);
   return section;
 }

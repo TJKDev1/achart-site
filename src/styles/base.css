@@ -524,6 +524,10 @@ pre.code .c {
   inset: 0;
   display: block;
 }
+.chost canvas:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
 /* Keyboard handles over a chart's order lines (src/browser/chart/order-keys.ts): seen only as
    a focus ring, and the pointer passes through to the canvas. */
 .order-key {
